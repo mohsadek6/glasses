@@ -153,6 +153,29 @@ details.card summary { cursor: pointer; font-weight: 600; }
 .shape-card span { font-size: .95rem; }
 .others .shape-card { min-width: 84px; padding: 6px; opacity: .8; }
 .others .shape-card svg { width: 84px; height: 36px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 12px; }
+.chip { position: relative; border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; cursor: pointer; background: var(--surface); }
+.chip:has(input:checked) { border-color: var(--accent); background: var(--soft); font-weight: 600; }
+.chip:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+.chip input { position: absolute; opacity: 0; pointer-events: none; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { font-weight: 600; padding: 0; margin: 4px 0 0; }
+select { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
+.shape-card .agree { display: block; font-size: .75rem; color: var(--accent); }
+details.explain { margin: 0 0 6px; }
+details.explain summary { cursor: pointer; color: var(--accent); font-weight: 500; }
+details.explain dl { margin: 8px 0 0; }
+details.explain dt { font-weight: 600; margin-top: 8px; }
+details.explain dd { margin: 2px 0 0; color: var(--muted); }
+.howto { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; margin: 8px 0 14px; }
+.howto-title { font-weight: 600; margin: 6px 0 0; }
+.ex { margin: 0; border: 1px solid var(--line); border-radius: 8px; padding: 8px 8px 6px; background: var(--surface); text-align: center; }
+.ex svg { display: block; width: 100%; max-width: 120px; height: auto; aspect-ratio: 1; margin: 0 auto 4px; color: var(--ink); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ex svg text { fill: currentColor; stroke: none; font-size: 8px; font-family: inherit; }
+.ex figcaption { font-size: .88rem; line-height: 1.45; }
+.ex.ok { border-color: var(--accent); }
+.ex.ok b { color: var(--accent); }
+.ex.no b { color: var(--bad); }
 </style>
 </head>
 <body>
@@ -163,6 +186,50 @@ details.card summary { cursor: pointer; font-weight: 600; }
     <div class="ruler" aria-hidden="true"></div>
   </header>
 
+  <section class="card" id="who">
+    <h2>بياناتك</h2>
+    <p class="sub">بنستخدمها عشان نختار الأشكال المناسبة ليك. بتفضل على موبايلك، ومبتتبعتش غير لو بعت النتيجة بنفسك على واتساب.</p>
+    <fieldset>
+      <legend>النوع</legend>
+      <div class="chips">
+        <label class="chip"><input type="radio" name="g" value="m">راجل</label>
+        <label class="chip"><input type="radio" name="g" value="f">ست</label>
+      </div>
+    </fieldset>
+    <div class="field" style="margin-top:0">
+      <label for="age">السن (اختياري)</label>
+      <select id="age">
+        <option value="">اختار</option>
+        <option value="u18">أقل من 18</option>
+        <option value="18-30">من 18 لـ 30</option>
+        <option value="31-45">من 31 لـ 45</option>
+        <option value="46+">46 فأكتر</option>
+      </select>
+    </div>
+    <fieldset style="margin-top:10px">
+      <legend>نوع العدسة (اختياري)</legend>
+      <div class="chips">
+        <label class="chip"><input type="radio" name="lens" value="single">نظر عادي</label>
+        <label class="chip"><input type="radio" name="lens" value="reading">قراءة</label>
+        <label class="chip"><input type="radio" name="lens" value="progressive">بروجريسف (متعدد البؤر)</label>
+        <label class="chip"><input type="radio" name="lens" value="unknown">مش عارف</label>
+      </div>
+      <details class="explain">
+        <summary>إيه الفرق بين الأنواع دي؟</summary>
+        <dl>
+          <dt>نظر عادي</dt>
+          <dd>العدسة كلها بمقاس واحد، يا للبعيد يا للقريب. ده أشهر نوع.</dd>
+          <dt>قراءة</dt>
+          <dd>للقريب بس، زي الموبايل والكتب. بتشوف بيها القريب كويس والبعيد مغبّش. ناس كتير بتحتاجها بعد سن الأربعين.</dd>
+          <dt>بروجريسف (متعدد البؤر)</dt>
+          <dd>عدسة واحدة فيها البعيد فوق، والمتوسط في النص، والقريب تحت، من غير خط ظاهر. بتاخد وقت لحد ما تتعود عليها، ومحتاجة إطار عدسته عالية كفاية.</dd>
+          <dt>مش عارف</dt>
+          <dd>بص على روشتتك: لو فيها رقم مكتوب جنبه ADD، غالباً محتاج قراءة أو بروجريسف. الدكتور أو محل النضارات هو اللي يحدد النوع المناسب ليك.</dd>
+        </dl>
+      </details>
+    </fieldset>
+  </section>
+
   <section class="card" id="auto">
     <h2>قياس تلقائي</h2>
     <ul class="tips">
@@ -170,6 +237,14 @@ details.card summary { cursor: pointer; font-weight: 600; }
       <li>امسك الموبايل بدراعك ممدود في مستوى عينيك.</li>
       <li>بص للكاميرا مباشرة، وظبّط وضعك، وبعدين اضغط تأكيد.</li>
     </ul>
+    <p class="howto-title">إزاي تصوّر صح</p>
+    <div class="howto">
+        <figure class="ex ok"><svg viewBox="0 0 100 100" role="img" aria-label="وشك جوه الدايرة، من غير نضارة، وبص للكاميرا"><ellipse cx="50" cy="48" rx="31" ry="38" stroke="var(--accent)" stroke-dasharray="4 4"/><ellipse cx="50" cy="46" rx="20" ry="26"/><ellipse cx="29" cy="48" rx="3" ry="6"/><ellipse cx="71" cy="48" rx="3" ry="6"/><circle cx="42" cy="44" r="1.8" fill="currentColor"/><circle cx="58" cy="44" r="1.8" fill="currentColor"/><path d="M50 47v7M45 60q5 3 10 0"/><path d="M22 98Q50 76 78 98"/></svg><figcaption><b>✓</b> وشك جوه الدايرة، من غير نضارة، وبص للكاميرا</figcaption></figure>
+        <figure class="ex ok"><svg viewBox="0 0 100 100" role="img" aria-label="الموبايل في مستوى عينك ودراعك ممدود"><circle cx="24" cy="34" r="12"/><path d="M36 32l3 3-3 2"/><circle cx="29" cy="31" r="1.5" fill="currentColor"/><path d="M24 46v34M24 56l50-20"/><rect x="74" y="25" width="7" height="14" rx="1.5"/><path d="M31 31H74" stroke="var(--accent)" stroke-dasharray="3 3"/><text x="52" y="26" text-anchor="middle">حوالي 50 سم</text></svg><figcaption><b>✓</b> الموبايل في مستوى عينك ودراعك ممدود</figcaption></figure>
+        <figure class="ex no"><svg viewBox="0 0 100 100" role="img" aria-label="متصوّرش بالنضارة"><ellipse cx="50" cy="46" rx="20" ry="26"/><ellipse cx="29" cy="48" rx="3" ry="6"/><ellipse cx="71" cy="48" rx="3" ry="6"/><circle cx="42" cy="44" r="1.8" fill="currentColor"/><circle cx="58" cy="44" r="1.8" fill="currentColor"/><path d="M50 47v7M45 60q5 3 10 0"/><path d="M22 98Q50 76 78 98"/><rect x="34" y="39" width="13" height="10" rx="3"/><rect x="53" y="39" width="13" height="10" rx="3"/><path d="M47 43h6M34 42l-5 2M66 42l5 2"/></svg><figcaption><b>✗</b> متصوّرش بالنضارة</figcaption></figure>
+        <figure class="ex no"><svg viewBox="0 0 100 100" role="img" aria-label="متميلش راسك"><g transform="rotate(-14 50 60)"><ellipse cx="50" cy="46" rx="20" ry="26"/><ellipse cx="29" cy="48" rx="3" ry="6"/><ellipse cx="71" cy="48" rx="3" ry="6"/><circle cx="42" cy="44" r="1.8" fill="currentColor"/><circle cx="58" cy="44" r="1.8" fill="currentColor"/><path d="M50 47v7M45 60q5 3 10 0"/><path d="M22 98Q50 76 78 98"/></g></svg><figcaption><b>✗</b> متميلش راسك</figcaption></figure>
+        <figure class="ex no"><svg viewBox="0 0 100 100" role="img" aria-label="متخليش النور وراك"><circle cx="50" cy="40" r="36" fill="var(--warn)" fill-opacity=".3" stroke="none"/><ellipse cx="50" cy="46" rx="20" ry="26" fill="currentColor" fill-opacity=".35"/><ellipse cx="29" cy="48" rx="3" ry="6"/><ellipse cx="71" cy="48" rx="3" ry="6"/><circle cx="42" cy="44" r="1.8" fill="currentColor"/><circle cx="58" cy="44" r="1.8" fill="currentColor"/><path d="M50 47v7M45 60q5 3 10 0"/><path d="M22 98Q50 76 78 98"/></svg><figcaption><b>✗</b> متخليش النور وراك</figcaption></figure>
+    </div>
     <div class="field">
       <label for="apd">الـ PD من الروشتة بالمم (اختياري، بس بيحسّن الدقة جداً)</label>
       <input id="apd" type="number" inputmode="decimal" min="40" max="80" step="0.5" placeholder="63">
@@ -230,6 +305,12 @@ details.card summary { cursor: pointer; font-weight: 600; }
       <li>امسك الكارت مسطح على صدغك، وحرفه الطويل أفقي، من غير ما يغطي ودنك.</li>
       <li>الموبايل في مستوى ودنك وعمودي على وشك.</li>
     </ul>
+    <p class="howto-title">إزاي تصوّر صح</p>
+    <div class="howto">
+        <figure class="ex ok"><svg viewBox="0 0 100 100" role="img" aria-label="الكارت مسطح على صدغك، والودن باينة كلها"><path d="M52 18C70 18 80 32 80 50C80 68 68 80 54 80C46 80 40 76 38 70L37 62L31 58L36 54L33 46C33 30 40 18 52 18Z"/><path d="M38 44h5"/><ellipse cx="60" cy="50" rx="5" ry="8"/><path d="M48 80v14M62 79v15"/><rect x="40" y="31" width="17" height="10" rx="1.5" fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)"/></svg><figcaption><b>✓</b> الكارت مسطح على صدغك، والودن باينة كلها</figcaption></figure>
+        <figure class="ex ok"><svg viewBox="0 0 100 100" role="img" aria-label="حد يصوّرك، والموبايل في مستوى ودنك"><g transform="translate(-14 4) scale(.85)"><path d="M52 18C70 18 80 32 80 50C80 68 68 80 54 80C46 80 40 76 38 70L37 62L31 58L36 54L33 46C33 30 40 18 52 18Z"/><path d="M38 44h5"/><ellipse cx="60" cy="50" rx="5" ry="8"/><path d="M48 80v14M62 79v15"/><rect x="40" y="31" width="17" height="10" rx="1.5" fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)"/></g><rect x="84" y="36" width="7" height="14" rx="1.5"/><path d="M38 46H84" stroke="var(--accent)" stroke-dasharray="3 3"/><text x="62" y="40" text-anchor="middle">نفس مستوى الودن</text></svg><figcaption><b>✓</b> حد يصوّرك، والموبايل في مستوى ودنك</figcaption></figure>
+        <figure class="ex no"><svg viewBox="0 0 100 100" role="img" aria-label="متخليش شعرك يغطي ودنك"><path d="M52 18C70 18 80 32 80 50C80 68 68 80 54 80C46 80 40 76 38 70L37 62L31 58L36 54L33 46C33 30 40 18 52 18Z"/><path d="M38 44h5"/><ellipse cx="60" cy="50" rx="5" ry="8"/><path d="M48 80v14M62 79v15"/><rect x="40" y="31" width="17" height="10" rx="1.5" fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)"/><path d="M50 17C72 15 85 30 82 52C80 64 72 70 66 66C61 60 57 52 55 41C51 31 45 25 38 27C41 20 45 17 50 17Z" fill="currentColor" fill-opacity=".4"/></svg><figcaption><b>✗</b> متخليش شعرك يغطي ودنك</figcaption></figure>
+    </div>
     <div class="row">
       <label class="btn primary" for="tFileCam">تصوير بالكاميرا الخلفية</label>
       <label class="btn" for="tFileUp">رفع صورة</label>
@@ -271,6 +352,11 @@ details.card summary { cursor: pointer; font-weight: 600; }
       <li>بص للكاميرا مباشرة ومتميلش بدماغك.</li>
       <li>خلّي الإضاءة قدام وشك مش من ورا.</li>
     </ul>
+    <p class="howto-title">لو هتستخدم الكارت</p>
+    <div class="howto">
+        <figure class="ex ok"><svg viewBox="0 0 100 100" role="img" aria-label="الكارت مسطح على جبهتك وحرفه الطويل أفقي"><ellipse cx="50" cy="46" rx="20" ry="26"/><ellipse cx="29" cy="48" rx="3" ry="6"/><ellipse cx="71" cy="48" rx="3" ry="6"/><circle cx="42" cy="44" r="1.8" fill="currentColor"/><circle cx="58" cy="44" r="1.8" fill="currentColor"/><path d="M50 47v7M45 60q5 3 10 0"/><path d="M22 98Q50 76 78 98"/><rect x="40" y="22" width="20" height="12" rx="1.5" fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)"/></svg><figcaption><b>✓</b> الكارت مسطح على جبهتك وحرفه الطويل أفقي</figcaption></figure>
+        <figure class="ex no"><svg viewBox="0 0 100 100" role="img" aria-label="متميلش الكارت"><ellipse cx="50" cy="46" rx="20" ry="26"/><ellipse cx="29" cy="48" rx="3" ry="6"/><ellipse cx="71" cy="48" rx="3" ry="6"/><circle cx="42" cy="44" r="1.8" fill="currentColor"/><circle cx="58" cy="44" r="1.8" fill="currentColor"/><path d="M50 47v7M45 60q5 3 10 0"/><path d="M22 98Q50 76 78 98"/><g transform="rotate(25 50 28)"><rect x="40" y="22" width="20" height="12" rx="1.5" fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)"/></g></svg><figcaption><b>✗</b> متميلش الكارت</figcaption></figure>
+    </div>
     <div class="row">
       <button class="btn primary" id="openCam" type="button">فتح الكاميرا مع إطار إرشادي</button>
       <label class="btn" for="fileCam">تصوير بكاميرا الموبايل</label>
@@ -352,7 +438,7 @@ details.card summary { cursor: pointer; font-weight: 600; }
     </div>
   </details>
 
-  <p class="foot" id="ver">النسخة 5: قياس تلقائي، طول الدراع، الشكل المناسب.</p>
+  <p class="foot" id="ver">النسخة 10: صور توضيحية لكل تصوير، وشيلنا الإطار اللي من غير إطار.</p>
   <p class="foot">ده قياس تقريبي من صورة ومش بديل لقياس أخصائي بصريات. الهامش المعروض تقدير مني مش قياس مثبت، فقارن بالمسطرة قبل ما تعتمد على أي رقم.</p>
 </main>
 
@@ -501,31 +587,45 @@ var FM = (function () {
   // Face-shape heuristic. These are common stylist conventions, not measured science,
   // and the thresholds are first guesses that need tuning on real faces.
   var FRAMES = {
-    rect: 'مستطيل', square: 'مربع', round: 'دائري', oval: 'بيضاوي',
-    wellington: 'ويلنجتون', panto: 'بانتو', cateye: 'كات آي', aviator: 'أفياتور'
+    round: 'دائري', oval: 'بيضاوي', square: 'مربع', rect: 'مستطيل',
+    rsquare: 'مربع مدوّر', panto: 'بوسطن', wellington: 'ويلنجتون', dshape: 'D',
+    cateye: 'كات آي', aviator: 'أفياتور', hexagon: 'سداسي', octagon: 'ثماني',
+    butterfly: 'فراشة', geometric: 'هندسي', narrow: 'رفيع', shield: 'شيلد',
+    browline: 'براولاين', bigsquare: 'مربع كبير', widerect: 'مستطيل عريض', softrect: 'مستطيل ناعم', wideoval: 'بيضاوي عريض', rimless: 'من غير إطار'
   };
+  var CATALOG = ['round', 'oval', 'square', 'rect', 'rsquare', 'panto', 'wellington', 'dshape', 'cateye', 'aviator', 'hexagon', 'octagon', 'butterfly', 'geometric', 'narrow', 'shield', 'browline'];
   var SHAPES = {
-    oblong: { label: 'طويل', frames: ['wellington', 'aviator', 'square'], why: 'وشك أطول من عرضه، فالإطارات اللي عدساتها عالية بتوازن الطول.' },
-    square: { label: 'مربع', frames: ['round', 'oval', 'panto'], why: 'فكّك عريض وزوايا وشك واضحة، فالإطارات الدايرية بتنعّمها.' },
-    heart: { label: 'قلب', frames: ['oval', 'panto', 'round'], why: 'جبهتك أعرض من فكّك، فالإطارات الخفيفة من فوق أو الأعرض من تحت بتوازن ده.' },
-    diamond: { label: 'ماسي', frames: ['cateye', 'oval', 'wellington'], why: 'عظام خدك أعرض من الجبهة والفك، فالإطارات اللي بتعرّض من فوق بتوازنها.' },
-    round: { label: 'دائري', frames: ['rect', 'square', 'wellington'], why: 'ملامح وشك دايرية، فالإطارات اللي فيها زوايا بتديله تحديد.' },
-    oval: { label: 'بيضاوي', frames: ['wellington', 'square', 'aviator'], why: 'نسب وشك متوازنة، وأغلب الأشكال بتناسبك.' }
+    round: { label: 'دائري', why: 'ملامح وشك دايرية، فالإطارات اللي فيها زوايا بتديله تحديد.' },
+    square: { label: 'مربع', why: 'فكّك عريض وزوايا وشك واضحة، فالإطارات المدورة بتنعّمها.' },
+    oval: { label: 'بيضاوي', why: 'نسب وشك متوازنة، فأغلب الأشكال بتناسبه.' },
+    oblong: { label: 'طويل', why: 'وشك أطول من عرضه، فالإطارات الكبيرة والعريضة بتوازن الطول.' },
+    heart: { label: 'قلب', why: 'جبهتك أعرض من فكّك، فالإطارات اللي بتوازن الجزء اللي فوق بتناسبك.' },
+    diamond: { label: 'ماسي', why: 'عظام خدك أعرض من الجبهة والفك، فالإطارات اللي بتعرّض من فوق أو المدورة بتوازنها.' },
+    triangle: { label: 'مثلث', why: 'فكّك أعرض من جبهتك، فالإطارات التقيلة من فوق بتوازن ده.' }
   };
-  function faceShape(med) {
+  // Men: the user's men chart. Women: both of the user's women charts merged, items both charts agree on first.
+  var PICKS = {
+    m: { round: ['rect', 'square', 'geometric'], square: ['round', 'oval', 'aviator'], oval: ['square', 'rect', 'geometric'], oblong: ['bigsquare', 'aviator', 'widerect'], heart: ['oval', 'aviator', 'browline'], diamond: ['oval', 'round', 'browline'], triangle: ['browline', 'aviator', 'geometric'] },
+    f: { round: ['rect', 'geometric', 'square', 'rsquare'], square: ['round', 'oval', 'cateye'], oval: ['square', 'geometric', 'cateye', 'rect'], oblong: ['bigsquare', 'rsquare', 'round', 'aviator', 'cateye'], heart: ['oval', 'cateye', 'aviator', 'softrect'], diamond: ['oval', 'cateye', 'round'], triangle: ['cateye', 'aviator', 'wideoval'] }
+  };
+  var AGREE = { f: { round: ['rect', 'geometric'], square: ['round', 'oval', 'cateye'], oval: ['square', 'geometric'], oblong: ['bigsquare'], heart: ['oval'], diamond: ['oval', 'cateye'], triangle: [] } };
+  function faceShape(med, gender) {
     if (!(med.w234 > 0) || !(med.lenPx > 0)) return null;
     var lw = med.lenPx / med.w234, jw = med.jawPx / med.w234, fw = med.forePx / med.w234, key;
     if (lw >= 1.38) key = 'oblong';
     else if (jw >= 0.88 && lw < 1.25) key = 'square';
     else if (fw - jw >= 0.10) key = 'heart';
+    else if (jw - fw >= 0.10) key = 'triangle';
     else if (fw < 0.80 && jw < 0.80) key = 'diamond';
     else if (lw < 1.18) key = 'round';
     else key = 'oval';
     var sh = SHAPES[key];
-    return { key: key, label: sh.label, why: sh.why, frames: sh.frames, others: Object.keys(FRAMES).filter(function (f) { return sh.frames.indexOf(f) < 0; }), ratios: { lw: lw, jw: jw, fw: fw } };
+    var frames = (PICKS[gender] || PICKS.m)[key];
+    var agreed = (AGREE[gender] && AGREE[gender][key]) || [];
+    return { key: key, label: sh.label, why: sh.why, frames: frames, agreed: agreed, others: CATALOG.filter(function (f) { return frames.indexOf(f) < 0; }), ratios: { lw: lw, jw: jw, fw: fw } };
   }
 
-  return { FRAMES: FRAMES, SHAPES: SHAPES, faceShape: faceShape, LM: LM, landmarkMetrics: landmarkMetrics, guidance: guidance, median: median, medianMetrics: medianMetrics, autoResult: autoResult, CARD_MM: CARD_MM, ERR: ERR, dist: dist, plan: plan, required: required, validate: validate, mmPerPx: mmPerPx, measure: measure, recommend: recommend };
+  return { FRAMES: FRAMES, CATALOG: CATALOG, SHAPES: SHAPES, PICKS: PICKS, faceShape: faceShape, LM: LM, landmarkMetrics: landmarkMetrics, guidance: guidance, median: median, medianMetrics: medianMetrics, autoResult: autoResult, CARD_MM: CARD_MM, ERR: ERR, dist: dist, plan: plan, required: required, validate: validate, mmPerPx: mmPerPx, measure: measure, recommend: recommend };
 })();
 </script>
 
@@ -912,6 +1012,23 @@ var FM = (function () {
     if (st.med) render();
   });
 
+
+  var LABELS = { g: { m: 'راجل', f: 'ست' }, lens: { single: 'نظر عادي', reading: 'قراءة', progressive: 'بروجريسف', unknown: 'مش عارف' } };
+  function readWho() {
+    var g = document.querySelector('input[name="g"]:checked');
+    var l = document.querySelector('input[name="lens"]:checked');
+    return { g: g ? g.value : '', age: $('#age').value || '', lens: l ? l.value : '' };
+  }
+  (function restoreWho() {
+    var w = store.get('fm_who', null);
+    if (!w) return;
+    if (w.g) { var r = document.querySelector('input[name="g"][value="' + w.g + '"]'); if (r) r.checked = true; }
+    if (w.lens) { var r2 = document.querySelector('input[name="lens"][value="' + w.lens + '"]'); if (r2) r2.checked = true; }
+    if (w.age) $('#age').value = w.age;
+  })();
+  function onWho() { store.set('fm_who', readWho()); if (readWho().g) $('#aMsg').textContent = ''; if (st.med) render(); }
+  $('#who').addEventListener('change', onWho);
+
   function loadLandmarker() {
     var chain = Promise.reject(new Error('start'));
     BASES.forEach(function (base) {
@@ -969,6 +1086,11 @@ var FM = (function () {
   }
 
   function start() {
+    if (!readWho().g) {
+      $('#aMsg').textContent = 'اختار النوع الأول (راجل أو ست) في بياناتك فوق.';
+      $('#who').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
     $('#aMsg').textContent = '';
     $('#aRes').hidden = true;
     $('#aStart').disabled = true;
@@ -1083,7 +1205,21 @@ var FM = (function () {
     wellington: '<path d="M2 8H42L39 36Q38 38 36 38H8Q6 38 5 36Z"/>',
     panto: '<path d="M4 8H40Q42 8 42 12Q42 38 22 38Q2 38 2 12Q2 8 4 8Z"/>',
     cateye: '<path d="M2 14Q10 4 42 6Q44 7 42 14Q38 36 20 36Q4 36 2 20Z"/>',
-    aviator: '<path d="M2 8Q22 2 42 8Q44 30 26 38Q14 40 6 30Q0 20 2 8Z"/>'
+    aviator: '<path d="M2 8Q22 2 42 8Q44 30 26 38Q14 40 6 30Q0 20 2 8Z"/>',
+    rsquare: '<rect x="3" y="5" width="38" height="33" rx="9"/>',
+    dshape: '<path d="M4 6H28Q42 6 42 20Q42 38 24 38H6Q4 38 4 36Z"/>',
+    hexagon: '<polygon points="11,4 33,4 42,21 33,38 11,38 2,21"/>',
+    octagon: '<polygon points="13,3 31,3 42,13 42,29 31,40 13,40 2,29 2,13"/>',
+    butterfly: '<path d="M1 10Q14 2 43 4Q44 16 40 26Q34 40 18 38Q4 36 1 10Z"/>',
+    geometric: '<polygon points="8,4 36,4 43,14 39,34 22,40 5,33 1,15"/>',
+    narrow: '<rect x="2" y="14" width="40" height="16" rx="6"/>',
+    shield: '<rect x="0" y="6" width="44" height="28" rx="10"/>',
+    browline: '<path d="M1 9H43" stroke-width="5"/><path d="M3 10Q3 36 22 36Q41 36 41 10"/>',
+    bigsquare: '<rect x="1" y="1" width="42" height="42" rx="4"/>',
+    widerect: '<rect x="0" y="12" width="44" height="22" rx="3"/>',
+    softrect: '<rect x="1" y="10" width="42" height="24" rx="8"/>',
+    wideoval: '<ellipse cx="22" cy="22" rx="22" ry="12"/>',
+    rimless: '<path stroke-width="1" d="M3 10Q3 34 22 34Q41 34 41 10Q22 6 3 10Z"/>'
   };
   function frameSvg(key) {
     var lens = LENS[key] || LENS.oval;
@@ -1092,31 +1228,39 @@ var FM = (function () {
       '<g transform="translate(100 0) scale(-1 1)">' + lens + '</g>' +
       '<path d="M48 16Q52 11 56 16"/></svg>';
   }
-  function shapeCard(key, top) {
+  function shapeCard(key, top, agreed) {
     var d = document.createElement('div');
     d.className = 'shape-card' + (top ? ' top' : '');
     d.innerHTML = frameSvg(key);
     var t = document.createElement('span'); t.textContent = FM.FRAMES[key];
     d.appendChild(t);
+    if (agreed) { var a = document.createElement('small'); a.className = 'agree'; a.textContent = 'الجدولين متفقين'; d.appendChild(a); }
     return d;
   }
   function renderShape() {
     var box = $('#aShape'); box.textContent = '';
-    var sh = FM.faceShape(st.med);
+    var who = readWho();
+    var sh = FM.faceShape(st.med, who.g);
     if (!sh) return null;
+    if (who.lens === 'progressive') sh.others = sh.others.filter(function (k) { return k !== 'narrow'; });
     var head = document.createElement('p'); head.className = 'shape-head';
     var a = document.createElement('span'); a.textContent = 'شكل وشك تقريباً: ';
     var b = document.createElement('strong'); b.textContent = sh.label;
     head.appendChild(a); head.appendChild(b);
     var why = document.createElement('p'); why.className = 'sub'; why.textContent = sh.why;
     var top = document.createElement('div'); top.className = 'shapes';
-    sh.frames.forEach(function (k) { top.appendChild(shapeCard(k, true)); });
+    sh.frames.forEach(function (k) { top.appendChild(shapeCard(k, true, sh.agreed.indexOf(k) >= 0)); });
     var lbl = document.createElement('p'); lbl.className = 'sub'; lbl.textContent = 'باقي الأشكال (تقدر تختار أي واحد يعجبك):';
     var rest = document.createElement('div'); rest.className = 'shapes others';
     sh.others.forEach(function (k) { rest.appendChild(shapeCard(k, false)); });
     var ratio = document.createElement('p'); ratio.className = 'sub';
-    ratio.textContent = 'النسب: الطول/العرض ' + sh.ratios.lw.toFixed(2) + '، الفك/العرض ' + sh.ratios.jw.toFixed(2) + '، الجبهة/العرض ' + sh.ratios.fw.toFixed(2) + '. الاقتراحات دي قواعد شائعة عند مستشاري النضارات، مش قياس، والذوق في الآخر ليك.';
-    [head, why, top, lbl, rest, ratio].forEach(function (el) { box.appendChild(el); });
+    var extra = [];
+    if (who.lens === 'progressive') extra.push('عدسات البروجريسف محتاجة إطار عدسته عالية، فاتشال الشكل الرفيع. اسأل معمل العدسات عن أقل ارتفاع للعدسة اللي هتستخدمها.');
+    if (who.age === '46+' && (who.lens === '' || who.lens === 'unknown')) extra.push('بعد سن الأربعين ناس كتير بتحتاج قراءة أو بروجريسف، فاسأل دكتورك عن نوع العدسة المناسب.');
+    if (who.age === 'u18') extra.push('لو النضارة لطفل أو مراهق، الأفضل يتأكد من المقاس عند أخصائي، والإطار يكون متين.');
+    var ex = document.createElement('p'); ex.className = 'sub'; ex.textContent = extra.join(' ');
+    ratio.textContent = 'النسب: الطول/العرض ' + sh.ratios.lw.toFixed(2) + '، الفك/العرض ' + sh.ratios.jw.toFixed(2) + '، الجبهة/العرض ' + sh.ratios.fw.toFixed(2) + '. الاقتراحات دي من ' + (who.g === 'f' ? 'جدولين شائعين عند محلات النضارات للستات' : 'جدول شائع عند محلات النضارات للرجالة') + '، مش قياس، والذوق في الآخر ليك.';
+    [head, why, top, lbl, rest, ratio].concat(extra.length ? [ex] : []).forEach(function (el) { box.appendChild(el); });
     return sh;
   }
 
@@ -1160,7 +1304,10 @@ var FM = (function () {
 
     var shp = renderShape();
     updateRuler(r);
-    var lines = ['قياسات الوش (تقريبي):', 'PD: ' + fmt(r.pd) + ' مم', 'عرض الوش عند مستوى العينين: ' + fmt(r.face) + ' مم', 'أعرض نقطة: ' + fmt(r.widest) + ' مم', 'بين ركني العينين: ' + fmt(r.canthus) + ' مم'];
+    var wh = readWho();
+    var lines = ['قياسات الوش (تقريبي):'];
+    if (wh.g) lines.push('النوع: ' + LABELS.g[wh.g] + (wh.age ? '، السن: ' + $('#age').options[$('#age').selectedIndex].text : '') + (wh.lens ? '، العدسة: ' + LABELS.lens[wh.lens] : ''));
+    lines = lines.concat([ 'PD: ' + fmt(r.pd) + ' مم', 'عرض الوش عند مستوى العينين: ' + fmt(r.face) + ' مم', 'أعرض نقطة: ' + fmt(r.widest) + ' مم', 'بين ركني العينين: ' + fmt(r.canthus) + ' مم']);
     if (rec && rec.pick) lines.push('المقاس المقترح: ' + rec.pick.name + ' (' + rec.pick.mm + ' مم)');
     if (shp) lines.push('شكل الوش: ' + shp.label + '، الأشكال المقترحة: ' + shp.frames.map(function (k) { return FM.FRAMES[k]; }).join('، '));
     st.text = lines.join('\n');
