@@ -1,0 +1,1051 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>قياس الوش للنضارة</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+:root {
+  color-scheme: light dark;
+  --paper: #EEF2F1;
+  --surface: #FFFFFF;
+  --ink: #12222B;
+  --muted: #586A71;
+  --line: #D2DBDD;
+  --accent: #0F6B73;
+  --accent-ink: #FFFFFF;
+  --soft: #E1EDEE;
+  --warn: #7A4800;
+  --warn-bg: #FBF0DC;
+  --bad: #A12B2B;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0D1519;
+    --surface: #152127;
+    --ink: #E6EEF0;
+    --muted: #97A9AF;
+    --line: #27363D;
+    --accent: #5CC7CF;
+    --accent-ink: #06262A;
+    --soft: #1B2D33;
+    --warn: #F0C06A;
+    --warn-bg: #2E2411;
+    --bad: #F08A8A;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0D1519;
+  --surface: #152127;
+  --ink: #E6EEF0;
+  --muted: #97A9AF;
+  --line: #27363D;
+  --accent: #5CC7CF;
+  --accent-ink: #06262A;
+  --soft: #1B2D33;
+  --warn: #F0C06A;
+  --warn-bg: #2E2411;
+  --bad: #F08A8A;
+}
+*, *::before, *::after { box-sizing: inherit; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, "Noto Sans Arabic", system-ui, sans-serif;
+  line-height: 1.65;
+  -webkit-text-size-adjust: 100%;
+}
+.wrap { max-width: 560px; margin: 0 auto; padding: 20px 16px 48px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; font-weight: 700; }
+h2 { font-size: 1.1rem; margin: 0 0 10px; font-weight: 600; }
+p { margin: 0 0 10px; }
+.lead { color: var(--muted); margin: 0; }
+.ruler {
+  height: 14px;
+  margin: 12px 0 18px;
+  opacity: .55;
+  background-image:
+    repeating-linear-gradient(to left, var(--muted) 0 1px, transparent 1px 6px),
+    repeating-linear-gradient(to left, var(--ink) 0 1.5px, transparent 1.5px 30px);
+  background-size: 100% 6px, 100% 14px;
+  background-position: bottom, bottom;
+  background-repeat: no-repeat;
+}
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin: 0 0 14px; }
+.tips { margin: 0 0 12px; padding: 0 20px 0 0; color: var(--muted); font-size: .95rem; }
+.tips li { margin-bottom: 2px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn {
+  font: inherit; font-weight: 500; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; min-height: 44px; cursor: pointer;
+}
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn[aria-pressed="true"] { background: var(--soft); border-color: var(--accent); }
+.btn:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.msg { margin: 10px 0 0; font-size: .95rem; color: var(--bad); }
+.msg:empty { display: none; }
+
+.live-frame { position: relative; background: #000; border-radius: 10px; overflow: hidden; max-height: 72vh; margin: 12px 0 8px; }
+.live-frame video { width: 100%; height: 100%; display: block; object-fit: contain; transform: scaleX(-1); }
+.guide-oval {
+  position: absolute; left: 50%; top: 48%; height: 78%; aspect-ratio: 3 / 4;
+  transform: translate(-50%, -50%); border: 2px dashed rgba(255, 255, 255, .85); border-radius: 50%;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, .28); pointer-events: none;
+}
+.guide-eyes { position: absolute; left: 15%; right: 15%; top: 42%; border-top: 2px solid rgba(255, 214, 10, .9); pointer-events: none; }
+
+.choice { display: block; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 0 0 8px; cursor: pointer; }
+.choice:has(input:checked) { border-color: var(--accent); background: var(--soft); }
+.choice input[type="radio"] { margin-inline-end: 8px; accent-color: var(--accent); }
+.choice b { font-weight: 600; }
+.choice small { display: block; color: var(--muted); margin-top: 2px; }
+.field { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 0; }
+.field label { flex: 1 1 200px; }
+input[type="number"], input[type="text"] {
+  font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line);
+  border-radius: 6px; padding: 8px 10px; width: 110px; direction: ltr; text-align: left;
+}
+input[type="text"].name { width: 90px; }
+
+.prompt { background: var(--soft); border-radius: 8px; padding: 10px 12px; margin: 0 0 10px; font-weight: 500; }
+.prompt small { display: block; color: var(--muted); font-weight: 400; }
+.stage { direction: ltr; overflow: auto; max-height: 68vh; border: 1px solid var(--line); border-radius: 8px; background: #000; }
+.stage canvas { display: block; width: 100%; height: auto; cursor: crosshair; touch-action: manipulation; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; align-items: center; }
+.tools .spacer { flex: 1; }
+
+.sheet { list-style: none; margin: 0 0 12px; padding: 0; }
+.sheet li { display: flex; align-items: baseline; gap: 8px; padding: 7px 0; }
+.sheet .dots { flex: 1; border-bottom: 1px dotted var(--muted); transform: translateY(-4px); min-width: 12px; }
+.sheet .val { font-variant-numeric: tabular-nums; font-weight: 700; direction: ltr; white-space: nowrap; }
+.sheet .err { color: var(--muted); font-weight: 400; font-size: .85rem; }
+.pick { background: var(--soft); border-radius: 8px; padding: 12px; margin: 0 0 12px; }
+.pick strong { font-size: 1.25rem; }
+.note { background: var(--warn-bg); color: var(--warn); border-radius: 8px; padding: 10px 12px; font-size: .92rem; margin: 0 0 10px; }
+.note:empty { display: none; }
+details.card summary { cursor: pointer; font-weight: 600; }
+.sizes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+.sizes .cell { display: flex; gap: 6px; align-items: center; }
+.foot { color: var(--muted); font-size: .9rem; margin-top: 8px; }
+
+.big { font-size: 1.15rem; padding: 14px 18px; min-height: 52px; }
+.bar { height: 10px; border-radius: 6px; background: var(--soft); overflow: hidden; margin: 8px 0; }
+.bar span { display: block; height: 100%; width: 0; background: var(--accent); }
+.status { font-weight: 600; min-height: 1.6em; margin: 6px 0 0; }
+.info { color: var(--muted); margin: 10px 0 0; font-size: .95rem; }
+.info:empty { display: none; }
+.sub { color: var(--muted); font-size: .9rem; margin: 6px 0 10px; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>قياس الوش للنضارة</h1>
+    <p class="lead">اضغط ابدأ وبص للكاميرا، والصفحة بتقيس وشك لوحدها وتقولك المقاسات بالمليمتر. الصورة بتفضل على موبايلك ومبتتبعتش لأي سيرفر.</p>
+    <div class="ruler" aria-hidden="true"></div>
+  </header>
+
+  <section class="card" id="auto">
+    <h2>قياس تلقائي</h2>
+    <ul class="tips">
+      <li>شيل النضارة، وخلّي الإضاءة قدام وشك.</li>
+      <li>امسك الموبايل بدراعك ممدود في مستوى عينيك.</li>
+      <li>بص للكاميرا مباشرة وثبّت وشك.</li>
+    </ul>
+    <div class="field">
+      <label for="apd">الـ PD من الروشتة بالمم (اختياري، بس بيحسّن الدقة جداً)</label>
+      <input id="apd" type="number" inputmode="decimal" min="40" max="80" step="0.5" placeholder="63">
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn primary big" id="aStart" type="button">ابدأ القياس</button>
+    </div>
+    <p class="info" id="aInfo" role="status"></p>
+    <p class="msg" id="aMsg" role="alert"></p>
+    <div id="aLive" hidden>
+      <div class="live-frame" id="aFrame">
+        <video id="aVideo" playsinline muted autoplay></video>
+        <div class="guide-oval"></div>
+        <div class="guide-eyes"></div>
+      </div>
+      <p class="status" id="aStatus" role="status"></p>
+      <div class="bar" aria-hidden="true"><span id="aBar"></span></div>
+      <p class="sub" id="aDebug"></p>
+      <button class="btn" id="aCancel" type="button">إلغاء</button>
+    </div>
+    <p class="sub" style="margin-top:14px">التلقائي ما اشتغلش معاك؟ <button class="btn" id="aManual" type="button" style="margin-inline-start:6px">قياس يدوي</button></p>
+  </section>
+
+  <section class="card" id="aRes" hidden>
+    <h2>النتيجة</h2>
+    <ul class="sheet" id="aSheet"></ul>
+    <div class="pick" id="aPick"></div>
+    <p class="note" id="aNotes"></p>
+    <div class="field">
+      <label for="aRuler">قياس المسطرة لعرض وشك عند الصدغ (مم، اختياري)</label>
+      <input id="aRuler" type="number" inputmode="decimal" min="80" max="200" step="0.5">
+    </div>
+    <p class="sub" id="aRulerOut"></p>
+    <div class="row">
+      <button class="btn" id="aCal" type="button" hidden>اعتمد المعايرة على قياسي</button>
+      <button class="btn" id="aUncal" type="button" hidden>إلغاء المعايرة</button>
+    </div>
+    <p class="sub" id="aHist"></p>
+    <div class="row" style="margin-top:8px">
+      <button class="btn primary" id="aAgain" type="button">قياس تاني</button>
+      <button class="btn" id="aCopy" type="button">نسخ النتيجة</button>
+      <a class="btn" id="aWa" href="#" target="_blank" rel="noopener">إرسال على واتساب</a>
+    </div>
+    <p class="msg" id="aCopyMsg" role="status"></p>
+  </section>
+
+  <div id="manualWrap" hidden>
+    <h2 style="margin:6px 0 10px">قياس يدوي</h2>
+
+  <section class="card" id="s1">
+    <h2>1. الصورة</h2>
+    <ul class="tips">
+      <li>شيل النضارة، وشيل الشعر عن الصدغ.</li>
+      <li>امسك الموبايل بدراعك ممدود (حوالي 50 سم) في مستوى عينيك.</li>
+      <li>بص للكاميرا مباشرة ومتميلش بدماغك.</li>
+      <li>خلّي الإضاءة قدام وشك مش من ورا.</li>
+    </ul>
+    <div class="row">
+      <button class="btn primary" id="openCam" type="button">فتح الكاميرا مع إطار إرشادي</button>
+      <label class="btn" for="fileCam">تصوير بكاميرا الموبايل</label>
+      <label class="btn" for="fileUp">رفع صورة</label>
+    </div>
+    <input id="fileCam" type="file" accept="image/*" capture="user" hidden>
+    <input id="fileUp" type="file" accept="image/*" hidden>
+    <p class="msg" id="camMsg" role="status"></p>
+    <div id="live" hidden>
+      <div class="live-frame" id="liveFrame">
+        <video id="video" playsinline muted autoplay></video>
+        <div class="guide-oval"></div>
+        <div class="guide-eyes"></div>
+      </div>
+      <p class="lead">خلّي وشك جوه الدايرة، وعينيك على الخط الأصفر.</p>
+      <div class="row">
+        <button class="btn primary" id="shot" type="button">التقط الصورة</button>
+        <button class="btn" id="cancelCam" type="button">إلغاء</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="s2" hidden>
+    <h2>2. المقياس</h2>
+    <p class="lead">الصورة لوحدها مبتقولش كام مليمتر. اختار حاجة معروفة الحجم:</p>
+    <label class="choice"><input type="radio" name="method" value="pd" checked><b>الـ PD من الروشتة</b><small>الأدق. اكتبه في الخانة تحت.</small></label>
+    <label class="choice"><input type="radio" name="method" value="card"><b>كارت بنك</b><small>مسكه مسطح على جبهتك. عرضه 85.6 مم.</small></label>
+    <label class="choice"><input type="radio" name="method" value="iris"><b>قزحية العين</b><small>تقريبي. من غير أي حاجة تمسكها.</small></label>
+    <div class="field">
+      <label for="pd">الـ PD من الروشتة (مم)</label>
+      <input id="pd" type="number" inputmode="decimal" min="40" max="80" step="0.5" placeholder="63">
+    </div>
+    <div class="field" id="irisField" hidden>
+      <label for="iris">قطر القزحية المفترض (مم)</label>
+      <input id="iris" type="number" inputmode="decimal" min="9.5" max="14" step="0.1" value="11.7">
+    </div>
+  </section>
+
+  <section class="card" id="s3" hidden>
+    <h2>3. حدّد النقط</h2>
+    <div class="prompt" id="prompt" role="status"></div>
+    <div class="stage" id="stage"><canvas id="cv" aria-label="صورة الوش لتحديد النقط"></canvas></div>
+    <div class="tools">
+      <button class="btn" id="undo" type="button">تراجع</button>
+      <button class="btn" id="clear" type="button">مسح النقط</button>
+      <span class="spacer"></span>
+      <button class="btn" data-zoom="1" type="button" aria-pressed="true">1×</button>
+      <button class="btn" data-zoom="2" type="button" aria-pressed="false">2×</button>
+      <button class="btn" data-zoom="3" type="button" aria-pressed="false">3×</button>
+    </div>
+    <p class="msg" id="pointMsg" role="status"></p>
+  </section>
+
+  <section class="card" id="s4" hidden>
+    <h2>4. النتيجة</h2>
+    <ul class="sheet" id="sheet"></ul>
+    <div class="pick" id="pick"></div>
+    <p class="note" id="notes"></p>
+    <div class="field">
+      <label for="ruler">قياس المسطرة لعرض وشك عند الصدغ (مم، اختياري)</label>
+      <input id="ruler" type="number" inputmode="decimal" min="80" max="200" step="0.5">
+    </div>
+    <p class="foot" id="rulerOut"></p>
+    <div class="row">
+      <button class="btn" id="copy" type="button">نسخ النتيجة</button>
+      <a class="btn" id="wa" href="#" target="_blank" rel="noopener">إرسال على واتساب</a>
+    </div>
+    <p class="msg" id="copyMsg" role="status"></p>
+  </section>
+  </div>
+
+  <details class="card" id="sizesBox">
+    <summary>جدول المقاسات</summary>
+    <p class="lead" style="margin-top:10px">دي أرقام تجريبية من عندي مش مقاسات حقيقية. غيّرها لمقاسات إطاراتك (عرض الإطار الأمامي بالمليمتر).</p>
+    <div class="sizes" id="sizes"></div>
+    <div class="field">
+      <label for="allow">هامش زيادة على عرض الوش (مم)</label>
+      <input id="allow" type="number" inputmode="decimal" min="-10" max="20" step="0.5" value="4">
+    </div>
+  </details>
+
+  <p class="foot">ده قياس تقريبي من صورة ومش بديل لقياس أخصائي بصريات. الهامش المعروض تقدير مني مش قياس مثبت، فقارن بالمسطرة قبل ما تعتمد على أي رقم.</p>
+</main>
+
+<script>
+var FM = (function () {
+  'use strict';
+  var CARD_MM = 85.6;
+  var ERR = { pd: 0.03, card: 0.04, iris: 0.08 };
+
+  function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+
+  function plan(method) {
+    var items = [];
+    if (method === 'card') {
+      items.push({ id: 'sA', label: 'طرف الكارت الأول', hint: 'ركن من الجانب الطويل للكارت' });
+      items.push({ id: 'sB', label: 'طرف الكارت التاني', hint: 'الركن التاني من نفس الجانب الطويل' });
+    } else if (method === 'iris') {
+      items.push({ id: 'sA', label: 'الحافة اليسار للقزحية', hint: 'قزحية عين واحدة، عند أعرض نقطة فيها' });
+      items.push({ id: 'sB', label: 'الحافة اليمين لنفس القزحية', hint: 'على نفس الخط الأفقي' });
+    }
+    items.push(
+      { id: 'pL', label: 'مركز البؤبؤ على شمال الصورة', hint: 'النقطة السودا في نص العين' },
+      { id: 'pR', label: 'مركز البؤبؤ على يمين الصورة', hint: 'النقطة السودا في نص العين التانية' },
+      { id: 'fL', label: 'أبعد نقطة في الصدغ على شمال الصورة', hint: 'عند مستوى العينين، مكان مفصلة النضارة' },
+      { id: 'fR', label: 'أبعد نقطة في الصدغ على يمين الصورة', hint: 'عند مستوى العينين، نفس الارتفاع' },
+      { id: 'cL', label: 'الركن الداخلي للعين على شمال الصورة', hint: 'الزاوية الأقرب للأنف' },
+      { id: 'cR', label: 'الركن الداخلي للعين على يمين الصورة', hint: 'الزاوية الأقرب للأنف' },
+      { id: 'nL', label: 'جنب الأنف على شمال الصورة (اختياري)', hint: 'جنب جسر الأنف (الجزء الرفيع بين العينين) مش جناح المنخار، عند مستوى ركن العين', optional: true },
+      { id: 'nR', label: 'جنب الأنف على يمين الصورة (اختياري)', hint: 'الجهة التانية من جسر الأنف، على نفس المستوى', optional: true }
+    );
+    return items;
+  }
+
+  function required(method) {
+    return plan(method).filter(function (i) { return !i.optional; });
+  }
+
+  function validate(method, pts, p) {
+    var req = required(method), i;
+    for (i = 0; i < req.length; i++) { if (!pts[req[i].id]) return 'فيه نقط ناقصة.'; }
+    if (method === 'pd' && !(p.pdMm >= 40 && p.pdMm <= 80)) return 'اكتب الـ PD بين 40 و80 مم.';
+    if (method === 'iris' && !(p.irisMm >= 9.5 && p.irisMm <= 14)) return 'قطر القزحية لازم يكون بين 9.5 و14 مم.';
+    var pairs = [['pL', 'pR'], ['fL', 'fR'], ['cL', 'cR']];
+    if (method !== 'pd') pairs.push(['sA', 'sB']);
+    for (i = 0; i < pairs.length; i++) {
+      if (dist(pts[pairs[i][0]], pts[pairs[i][1]]) < 4) return 'فيه نقطتين قريبين جداً من بعض. اضغط تراجع وحدّدهم تاني.';
+    }
+    return null;
+  }
+
+  function mmPerPx(method, pts, p) {
+    if (method === 'pd') return p.pdMm / dist(pts.pL, pts.pR);
+    if (method === 'card') return CARD_MM / dist(pts.sA, pts.sB);
+    return p.irisMm / dist(pts.sA, pts.sB);
+  }
+
+  function measure(method, pts, p) {
+    var k = mmPerPx(method, pts, p);
+    var out = {
+      k: k,
+      pd: dist(pts.pL, pts.pR) * k,
+      face: dist(pts.fL, pts.fR) * k,
+      canthus: dist(pts.cL, pts.cR) * k,
+      nose: null,
+      errPct: ERR[method]
+    };
+    if (pts.nL && pts.nR) out.nose = dist(pts.nL, pts.nR) * k;
+    return out;
+  }
+
+  function recommend(faceMm, allowance, sizes) {
+    var list = sizes.filter(function (s) { return s.name && s.mm > 0; })
+      .sort(function (a, b) { return a.mm - b.mm; });
+    if (!list.length) return null;
+    var need = faceMm + allowance;
+    var pick = null, idx = -1, i;
+    for (i = 0; i < list.length; i++) { if (list[i].mm >= need) { pick = list[i]; idx = i; break; } }
+    if (!pick) return { need: need, pick: null, largest: list[list.length - 1], near: false };
+    var prev = idx > 0 ? list[idx - 1] : null;
+    var near = (pick.mm - need) < 2 || (prev !== null && (need - prev.mm) < 2);
+    return { need: need, pick: pick, near: near, prev: prev, next: list[idx + 1] || null };
+  }
+
+
+  var LM = { IRIS_R: 468, IRIS_L: 473, RING_R: [469, 470, 471, 472], RING_L: [474, 475, 476, 477], CANTHUS_R: 133, CANTHUS_L: 362, TEMPLE_R: 127, TEMPLE_L: 356, CHEEK_R: 234, CHEEK_L: 454, NOSE: 1 };
+
+  function landmarkMetrics(lm, w, h) {
+    function P(i) { return { x: lm[i].x * w, y: lm[i].y * h }; }
+    function ring(r) { return (dist(P(r[0]), P(r[2])) + dist(P(r[1]), P(r[3]))) / 2; }
+    var ir = P(LM.IRIS_R), il = P(LM.IRIS_L), nose = P(LM.NOSE);
+    var w234 = dist(P(LM.CHEEK_R), P(LM.CHEEK_L));
+    var dR = dist(nose, P(LM.CHEEK_R)), dL = dist(nose, P(LM.CHEEK_L));
+    return {
+      pdPx: dist(ir, il),
+      irisPx: (ring(LM.RING_R) + ring(LM.RING_L)) / 2,
+      w127: dist(P(LM.TEMPLE_R), P(LM.TEMPLE_L)),
+      w234: w234,
+      canthusPx: dist(P(LM.CANTHUS_R), P(LM.CANTHUS_L)),
+      yaw: dL > 0 ? dR / dL : 1,
+      roll: Math.atan2(il.y - ir.y, il.x - ir.x) * 180 / Math.PI,
+      faceFrac: w234 / Math.min(w, h),
+      noseX: nose.x / w
+    };
+  }
+
+  function guidance(m) {
+    if (m.faceFrac < 0.2) return 'قرّب الموبايل شوية.';
+    if (m.faceFrac > 0.62) return 'بعّد الموبايل شوية.';
+    if (Math.abs(m.yaw - 1) > 0.12) return 'بص للكاميرا مباشرة ومتلفش دماغك.';
+    if (Math.abs(m.roll) > 5) return 'عدّل ميلة راسك.';
+    if (Math.abs(m.noseX - 0.5) > 0.2) return 'خلّي وشك في نص الصورة.';
+    return null;
+  }
+
+  function median(arr) {
+    var a = arr.slice().sort(function (x, y) { return x - y; });
+    var n = a.length;
+    if (!n) return NaN;
+    return n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2;
+  }
+
+  function medianMetrics(samples) {
+    var keys = ['pdPx', 'irisPx', 'w127', 'w234', 'canthusPx'], out = {};
+    keys.forEach(function (k) { out[k] = median(samples.map(function (s) { return s[k]; })); });
+    return out;
+  }
+
+  function autoResult(med, o) {
+    var usePd = o.pdMm >= 40 && o.pdMm <= 80;
+    var k = usePd ? o.pdMm / med.pdPx : o.irisMm / med.irisPx;
+    var cal = (o.cal > 0.5 && o.cal < 2) ? o.cal : 1;
+    return {
+      k: k, usePd: usePd, cal: cal,
+      pd: med.pdPx * k,
+      face: med.w127 * k * cal,
+      faceRaw: med.w127 * k,
+      widest: med.w234 * k * cal,
+      canthus: med.canthusPx * k,
+      errPct: usePd ? 0.04 : 0.09
+    };
+  }
+
+  return { LM: LM, landmarkMetrics: landmarkMetrics, guidance: guidance, median: median, medianMetrics: medianMetrics, autoResult: autoResult, CARD_MM: CARD_MM, ERR: ERR, dist: dist, plan: plan, required: required, validate: validate, mmPerPx: mmPerPx, measure: measure, recommend: recommend };
+})();
+</script>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (s) { return document.querySelector(s); };
+  var cv = $('#cv'), ctx = cv.getContext('2d');
+  var video = $('#video');
+  var st = { src: null, method: 'pd', plan: [], pts: {}, idx: 0, req: 0, stream: null, last: null };
+
+  var DEFAULT_SIZES = [
+    { name: 'S', mm: 128 }, { name: 'M', mm: 134 }, { name: 'L', mm: 140 },
+    { name: 'XL', mm: 146 }, { name: 'XXL', mm: 152 }, { name: 'XXXL', mm: 158 }
+  ];
+
+  var store = {
+    get: function (k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage may be unavailable */ } }
+  };
+
+  function num(el) { var v = parseFloat(el.value); return isNaN(v) ? NaN : v; }
+  function fmt(v) { return v.toFixed(1); }
+
+  /* ---------- size table ---------- */
+  var sizes = store.get('fm_sizes', DEFAULT_SIZES);
+  if (!Array.isArray(sizes) || sizes.length !== 6) sizes = DEFAULT_SIZES.slice();
+  var sizesEl = $('#sizes');
+  function buildSizes() {
+    sizesEl.textContent = '';
+    sizes.forEach(function (s, i) {
+      var cell = document.createElement('div');
+      cell.className = 'cell';
+      var n = document.createElement('input');
+      n.type = 'text'; n.className = 'name'; n.value = s.name; n.setAttribute('aria-label', 'اسم المقاس ' + (i + 1));
+      var w = document.createElement('input');
+      w.type = 'number'; w.value = s.mm; w.min = '100'; w.max = '200'; w.step = '1'; w.setAttribute('aria-label', 'عرض المقاس ' + (i + 1) + ' بالمليمتر');
+      n.addEventListener('input', function () { sizes[i].name = n.value.trim(); store.set('fm_sizes', sizes); refresh(); });
+      w.addEventListener('input', function () { var v = parseFloat(w.value); sizes[i].mm = isNaN(v) ? 0 : v; store.set('fm_sizes', sizes); refresh(); });
+      cell.appendChild(n); cell.appendChild(w);
+      sizesEl.appendChild(cell);
+    });
+  }
+  buildSizes();
+  var allowEl = $('#allow');
+  var savedAllow = store.get('fm_allow', 4);
+  allowEl.value = savedAllow;
+  allowEl.addEventListener('input', function () { var v = num(allowEl); if (!isNaN(v)) store.set('fm_allow', v); refresh(); });
+
+  /* ---------- scale inputs ---------- */
+  var pdEl = $('#pd'), irisEl = $('#iris');
+  var savedPd = store.get('fm_pd', '');
+  if (savedPd !== '') pdEl.value = savedPd;
+  pdEl.addEventListener('input', function () { store.set('fm_pd', pdEl.value); refresh(); });
+  irisEl.addEventListener('input', refresh);
+
+  function params() { return { pdMm: num(pdEl), irisMm: num(irisEl) }; }
+  function scaleReady() {
+    var p = params();
+    if (st.method === 'pd') return p.pdMm >= 40 && p.pdMm <= 80;
+    if (st.method === 'iris') return p.irisMm >= 9.5 && p.irisMm <= 14;
+    return true;
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="method"]'), function (r) {
+    r.addEventListener('change', function () {
+      st.method = r.value;
+      $('#irisField').hidden = st.method !== 'iris';
+      resetPoints();
+    });
+  });
+
+  /* ---------- photo sources ---------- */
+  function setSource(el, w, h) {
+    var s = Math.min(1, 1600 / Math.max(w, h));
+    cv.width = Math.round(w * s);
+    cv.height = Math.round(h * s);
+    st.src = el;
+    $('#s2').hidden = false;
+    $('#s3').hidden = false;
+    $('#camMsg').textContent = '';
+    resetPoints();
+    $('#s2').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function fromFile(f) {
+    if (!f) return;
+    var url = URL.createObjectURL(f);
+    var im = new Image();
+    im.onload = function () { setSource(im, im.naturalWidth, im.naturalHeight); };
+    im.onerror = function () { $('#camMsg').textContent = 'مقدرتش أفتح الصورة دي. جرّب صورة تانية.'; };
+    im.src = url;
+  }
+  $('#fileCam').addEventListener('change', function (e) { fromFile(e.target.files[0]); e.target.value = ''; });
+  $('#fileUp').addEventListener('change', function (e) { fromFile(e.target.files[0]); e.target.value = ''; });
+
+  function stopCam() {
+    if (st.stream) { st.stream.getTracks().forEach(function (t) { t.stop(); }); st.stream = null; }
+    video.srcObject = null;
+    $('#live').hidden = true;
+  }
+  function sizeLive() {
+    if (video.videoWidth > 0) $('#liveFrame').style.aspectRatio = video.videoWidth + ' / ' + video.videoHeight;
+  }
+  video.addEventListener('loadedmetadata', sizeLive);
+
+  $('#openCam').addEventListener('click', function () {
+    var msg = $('#camMsg');
+    msg.textContent = '';
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      msg.textContent = 'المتصفح ده مش بيدعم الكاميرا المباشرة. استخدم زر التصوير بكاميرا الموبايل أو ارفع صورة.';
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false })
+      .then(function (stream) {
+        st.stream = stream;
+        video.srcObject = stream;
+        $('#live').hidden = false;
+        var p = video.play();
+        if (p && p.catch) p.catch(function () { /* autoplay may be blocked */ });
+        sizeLive();
+      })
+      .catch(function (e) {
+        msg.textContent = 'الكاميرا مش متاحة هنا (' + (e && e.name ? e.name : 'خطأ') + '). افتح اللينك في المتصفح مباشرة وسمح للكاميرا، أو استخدم زر التصوير بكاميرا الموبايل أو ارفع صورة.';
+      });
+  });
+  $('#cancelCam').addEventListener('click', stopCam);
+  $('#shot').addEventListener('click', function () {
+    if (!video.videoWidth) { $('#camMsg').textContent = 'الكاميرا لسه مجهزتش. استنى ثانية وجرّب تاني.'; return; }
+    var t = document.createElement('canvas');
+    t.width = video.videoWidth; t.height = video.videoHeight;
+    var c2 = t.getContext('2d');
+    c2.translate(t.width, 0); c2.scale(-1, 1);
+    c2.drawImage(video, 0, 0);
+    stopCam();
+    setSource(t, t.width, t.height);
+  });
+
+  /* ---------- point placing ---------- */
+  function resetPoints() {
+    st.plan = FM.plan(st.method);
+    st.req = FM.required(st.method).length;
+    st.pts = {};
+    st.idx = 0;
+    st.last = null;
+    $('#pointMsg').textContent = '';
+    $('#s4').hidden = true;
+    updatePrompt();
+    draw();
+  }
+
+  function updatePrompt() {
+    var el = $('#prompt');
+    el.textContent = '';
+    if (!scaleReady()) {
+      el.textContent = st.method === 'pd' ? 'اكتب الـ PD من الروشتة في الخطوة 2 الأول.' : 'اكتب قطر القزحية في الخطوة 2 الأول.';
+      return;
+    }
+    if (st.idx < st.plan.length) {
+      var item = st.plan[st.idx];
+      var main = document.createElement('span');
+      main.textContent = 'اضغط على: ' + item.label;
+      var small = document.createElement('small');
+      small.textContent = item.hint + ' (' + (st.idx + 1) + ' من ' + st.plan.length + ')';
+      el.appendChild(main); el.appendChild(small);
+      if (st.idx >= st.req) {
+        var note = document.createElement('small');
+        note.textContent = 'النتيجة جاهزة تحت. النقطتين دول اختياريين.';
+        el.appendChild(note);
+      }
+    } else {
+      el.textContent = 'خلصت كل النقط. النتيجة تحت.';
+    }
+  }
+
+  function place(x, y) {
+    if (!st.src || st.idx >= st.plan.length) return;
+    if (!scaleReady()) { updatePrompt(); return; }
+    st.pts[st.plan[st.idx].id] = { x: x, y: y };
+    st.idx++;
+    updatePrompt();
+    draw();
+    refresh();
+  }
+
+  cv.addEventListener('click', function (ev) {
+    var r = cv.getBoundingClientRect();
+    place((ev.clientX - r.left) * cv.width / r.width, (ev.clientY - r.top) * cv.height / r.height);
+  });
+
+  $('#undo').addEventListener('click', function () {
+    if (st.idx === 0) return;
+    st.idx--;
+    delete st.pts[st.plan[st.idx].id];
+    updatePrompt(); draw(); refresh();
+  });
+  $('#clear').addEventListener('click', resetPoints);
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-zoom]'), function (b) {
+    b.addEventListener('click', function () {
+      var z = parseInt(b.getAttribute('data-zoom'), 10);
+      cv.style.width = (z * 100) + '%';
+      Array.prototype.forEach.call(document.querySelectorAll('[data-zoom]'), function (o) {
+        o.setAttribute('aria-pressed', o === b ? 'true' : 'false');
+      });
+    });
+  });
+
+  /* ---------- drawing ---------- */
+  function stroke(x1, y1, x2, y2, color, lw) {
+    ctx.strokeStyle = color; ctx.lineWidth = lw;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  }
+  function caliper(a, b, r, lw) {
+    var dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
+    var nx = -dy / len, ny = dx / len, t = r * 1.6;
+    [['rgba(0,0,0,.75)', lw * 2.6], ['#FFD60A', lw]].forEach(function (c) {
+      stroke(a.x, a.y, b.x, b.y, c[0], c[1]);
+      stroke(a.x + nx * t, a.y + ny * t, a.x - nx * t, a.y - ny * t, c[0], c[1]);
+      stroke(b.x + nx * t, b.y + ny * t, b.x - nx * t, b.y - ny * t, c[0], c[1]);
+    });
+  }
+  function marker(p, r, lw) {
+    [['rgba(0,0,0,.75)', lw * 2.6], ['#FFD60A', lw]].forEach(function (c) {
+      ctx.strokeStyle = c[0]; ctx.lineWidth = c[1];
+      ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.stroke();
+      stroke(p.x - r * 0.45, p.y, p.x + r * 0.45, p.y, c[0], c[1]);
+      stroke(p.x, p.y - r * 0.45, p.x, p.y + r * 0.45, c[0], c[1]);
+    });
+  }
+  function draw() {
+    if (!st.src) return;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.drawImage(st.src, 0, 0, cv.width, cv.height);
+    var r = Math.max(6, cv.width / 150), lw = Math.max(1.5, cv.width / 520);
+    [['sA', 'sB'], ['pL', 'pR'], ['fL', 'fR'], ['cL', 'cR'], ['nL', 'nR']].forEach(function (pr) {
+      if (st.pts[pr[0]] && st.pts[pr[1]]) caliper(st.pts[pr[0]], st.pts[pr[1]], r, lw);
+    });
+    Object.keys(st.pts).forEach(function (k) { marker(st.pts[k], r, lw); });
+  }
+
+  /* ---------- results ---------- */
+  function row(label, value, err) {
+    var li = document.createElement('li');
+    var a = document.createElement('span'); a.textContent = label;
+    var d = document.createElement('span'); d.className = 'dots';
+    var v = document.createElement('span'); v.className = 'val'; v.textContent = value;
+    if (err) { var e = document.createElement('span'); e.className = 'err'; e.textContent = ' ' + err; v.appendChild(e); }
+    li.appendChild(a); li.appendChild(d); li.appendChild(v);
+    return li;
+  }
+
+  function refresh() {
+    emit();
+    updatePrompt();
+    if (!st.src || st.idx < st.req) { $('#s4').hidden = true; $('#pointMsg').textContent = ''; return; }
+    var p = params();
+    var bad = FM.validate(st.method, st.pts, p);
+    if (bad) { $('#s4').hidden = true; $('#pointMsg').textContent = bad; return; }
+    $('#pointMsg').textContent = '';
+    var m = FM.measure(st.method, st.pts, p);
+    st.last = m;
+    var allow = num(allowEl); if (isNaN(allow)) allow = 0;
+    var rec = FM.recommend(m.face, allow, sizes);
+    var errMm = m.face * m.errPct;
+
+    var sheet = $('#sheet');
+    sheet.textContent = '';
+    sheet.appendChild(row(st.method === 'pd' ? 'المسافة بين البؤبؤين (من الروشتة)' : 'المسافة بين البؤبؤين (PD)', fmt(m.pd) + ' مم'));
+    sheet.appendChild(row('عرض الوش عند الصدغ', fmt(m.face) + ' مم', '± ' + fmt(errMm)));
+    sheet.appendChild(row('بين ركني العينين الداخليين', fmt(m.canthus) + ' مم'));
+    if (m.nose !== null) sheet.appendChild(row('عرض الأنف عند الوسادة', fmt(m.nose) + ' مم'));
+
+    var pick = $('#pick');
+    pick.textContent = '';
+    if (!rec) {
+      pick.textContent = 'اكتب مقاسات إطاراتك في جدول المقاسات تحت عشان أقترح لك مقاس.';
+    } else if (!rec.pick) {
+      pick.textContent = 'محتاج عرض ' + fmt(rec.need) + ' مم، وده أكبر من أكبر مقاس في جدولك (' + rec.largest.name + ' = ' + rec.largest.mm + ' مم).';
+    } else {
+      var s1 = document.createElement('span'); s1.textContent = 'المقاس المقترح: ';
+      var s2 = document.createElement('strong'); s2.textContent = rec.pick.name + ' (' + rec.pick.mm + ' مم)';
+      var s3 = document.createElement('small'); s3.style.display = 'block'; s3.style.color = 'var(--muted)';
+      s3.textContent = 'العرض المطلوب = عرض الوش + الهامش = ' + fmt(rec.need) + ' مم.' + (rec.near ? ' الرقم قريب من حد بين مقاسين، فجرّب نموذج قبل الطباعة النهائية.' : '');
+      pick.appendChild(s1); pick.appendChild(s2); pick.appendChild(s3);
+    }
+
+    var notes = [];
+    notes.push('عرض الصدغ غالباً بيطلع أقل من الحقيقي بنسبة بسيطة، لأن الصدغ أبعد عن الكاميرا من البؤبؤ.');
+    if (m.nose !== null && m.nose > 30) notes.push('عرض الأنف عند الوسادة ' + fmt(m.nose) + ' مم كبير على جسر الأنف، وغالباً حدّدت جناحي المنخار. حدّد جنبي الجسر عند مستوى ركن العين.');
+    if (st.method !== 'pd') {
+      var typed = p.pdMm;
+      if (typed >= 40 && typed <= 80) {
+        var d = m.pd - typed;
+        notes.push('الـ PD المقاس ' + fmt(m.pd) + ' مم مقابل ' + fmt(typed) + ' مم في الروشتة (فرق ' + (d >= 0 ? '+' : '') + fmt(d) + ' مم). كل ما الفرق أقل، المقياس أدق.');
+      }
+    }
+    if (st.method === 'iris') notes.push('قياس القزحية تقريبي لأن قطرها بيختلف من شخص للتاني. الـ PD أو الكارت أدق.');
+    $('#notes').textContent = notes.join(' ');
+
+    $('#s4').hidden = false;
+    updateRuler();
+    updateShare(m, rec);
+  }
+
+  function updateRuler() {
+    var out = $('#rulerOut');
+    var v = num($('#ruler'));
+    if (!st.last || isNaN(v) || v <= 0) { out.textContent = ''; return; }
+    var diff = st.last.face - v;
+    out.textContent = 'فرق الصفحة عن المسطرة: ' + (diff >= 0 ? '+' : '') + fmt(diff) + ' مم (' + (diff >= 0 ? '+' : '') + (diff / v * 100).toFixed(1) + '%).';
+  }
+  $('#ruler').addEventListener('input', updateRuler);
+
+  function shareText(m, rec) {
+    var lines = ['قياسات الوش (تقريبي من صورة):'];
+    lines.push('PD: ' + fmt(m.pd) + ' مم');
+    lines.push('عرض الوش عند الصدغ: ' + fmt(m.face) + ' مم');
+    lines.push('بين ركني العينين الداخليين: ' + fmt(m.canthus) + ' مم');
+    if (m.nose !== null) lines.push('عرض الأنف: ' + fmt(m.nose) + ' مم');
+    if (rec && rec.pick) lines.push('المقاس المقترح: ' + rec.pick.name + ' (' + rec.pick.mm + ' مم)');
+    return lines.join('\n');
+  }
+  function updateShare(m, rec) {
+    var text = shareText(m, rec);
+    st.shareText = text;
+    $('#wa').setAttribute('href', 'https://wa.me/?text=' + encodeURIComponent(text));
+  }
+  $('#copy').addEventListener('click', function () {
+    var msg = $('#copyMsg');
+    var text = st.shareText || '';
+    function ok() { msg.style.color = 'var(--accent)'; msg.textContent = 'اتنسخت.'; }
+    function fail() { msg.style.color = 'var(--bad)'; msg.textContent = 'مقدرتش أنسخ. حدّد الأرقام ونسخها بإيدك.'; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(ok, fail);
+    } else {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        var done = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (done) ok(); else fail();
+      } catch (e) { fail(); }
+    }
+  });
+
+  var subs = [];
+  window.FMShared = {
+    sizes: function () { return sizes; },
+    allow: function () { var v = num(allowEl); return isNaN(v) ? 0 : v; },
+    onChange: function (fn) { subs.push(fn); }
+  };
+  function emit() { subs.forEach(function (fn) { try { fn(); } catch (e) { /* ignore subscriber errors */ } }); }
+
+  resetPoints();
+})();
+</script>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (s) { return document.querySelector(s); };
+  var MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+  var BASES = ['https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14', 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision'];
+  var NEED = 20;
+  var importer = window.__fmImport || function (u) { return import(u); };
+  var video = $('#aVideo');
+  var st = { lm: null, lmPromise: null, stream: null, running: false, samples: [], med: null, history: [], lastTime: -1, lastTs: 0, text: '' };
+
+  var store = {
+    get: function (k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage may be unavailable */ } }
+  };
+  function fmt(v) { return v.toFixed(1); }
+  function num(el) { var v = parseFloat(el.value); return isNaN(v) ? NaN : v; }
+
+  var apd = $('#apd');
+  var savedPd = store.get('fm_pd', '');
+  if (savedPd !== '') apd.value = savedPd;
+  apd.addEventListener('input', function () {
+    store.set('fm_pd', apd.value);
+    var mp = document.querySelector('#pd'); if (mp) mp.value = apd.value;
+    if (st.med) render();
+  });
+
+  function loadLandmarker() {
+    var chain = Promise.reject(new Error('start'));
+    BASES.forEach(function (base) {
+      chain = chain.catch(function () {
+        return importer(base + '/vision_bundle.mjs').then(function (mod) {
+          return mod.FilesetResolver.forVisionTasks(base + '/wasm').then(function (fileset) {
+            function make(delegate) {
+              return mod.FaceLandmarker.createFromOptions(fileset, {
+                baseOptions: { modelAssetPath: MODEL_URL, delegate: delegate },
+                runningMode: 'VIDEO',
+                numFaces: 1
+              });
+            }
+            return make('GPU').catch(function () { return make('CPU'); });
+          });
+        });
+      });
+    });
+    return chain;
+  }
+  function ensure() {
+    if (st.lm) return Promise.resolve(st.lm);
+    if (!st.lmPromise || st.lmFailed) {
+      st.lmFailed = false;
+      st.lmPromise = loadLandmarker();
+      st.lmPromise.catch(function () { st.lmFailed = true; });
+    }
+    var timeout = new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timeout')); }, 30000); });
+    return Promise.race([st.lmPromise, timeout]).then(function (lm) { st.lm = lm; return lm; });
+  }
+  st.lmPromise = loadLandmarker();
+  st.lmPromise.catch(function () { st.lmFailed = true; });
+
+  function showManual() { $('#manualWrap').hidden = false; $('#manualWrap').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  $('#aManual').addEventListener('click', showManual);
+
+  function setBar(f) { $('#aBar').style.width = Math.round(Math.max(0, Math.min(1, f)) * 100) + '%'; }
+  function status(t) { $('#aStatus').textContent = t; }
+
+  function stop() {
+    st.running = false;
+    if (st.stream) { st.stream.getTracks().forEach(function (t) { t.stop(); }); st.stream = null; }
+    video.srcObject = null;
+    $('#aLive').hidden = true;
+    $('#aStart').disabled = false;
+  }
+  $('#aCancel').addEventListener('click', function () { stop(); $('#aInfo').textContent = ''; });
+
+  function fail(text, manual) {
+    stop();
+    $('#aInfo').textContent = '';
+    $('#aMsg').textContent = text;
+    if (manual) $('#manualWrap').hidden = false;
+  }
+
+  function start() {
+    $('#aMsg').textContent = '';
+    $('#aRes').hidden = true;
+    $('#aStart').disabled = true;
+    $('#aInfo').textContent = 'جاري تجهيز الموديل (أول مرة ممكن تاخد ثواني)...';
+    ensure().then(function () {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('nocam');
+      $('#aInfo').textContent = 'سمح للكاميرا لما المتصفح يسأل.';
+      return navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false });
+    }).then(function (stream) {
+      st.stream = stream;
+      video.srcObject = stream;
+      $('#aLive').hidden = false;
+      $('#aInfo').textContent = '';
+      var p = video.play(); if (p && p.catch) p.catch(function () { /* autoplay may be blocked */ });
+      video.addEventListener('loadedmetadata', sizeLive);
+      sizeLive();
+      st.samples = []; st.lastTime = -1; st.running = true;
+      setBar(0); status('بدأنا. بص للكاميرا.');
+      requestAnimationFrame(loop);
+    }).catch(function (e) {
+      var name = e && e.message ? e.message : '';
+      if (e && e.name === 'NotAllowedError') fail('الكاميرا اترفضت. اسمح للكاميرا من إعدادات المتصفح وجرّب تاني.', false);
+      else if (name === 'nocam') fail('المتصفح ده مش بيدعم الكاميرا المباشرة. افتح الصفحة في Chrome أو Safari، أو استخدم القياس اليدوي.', true);
+      else fail('مقدرتش أجهّز القياس التلقائي (' + (name || (e && e.name) || 'خطأ') + '). تأكد من النت، أو استخدم القياس اليدوي تحت.', true);
+    });
+  }
+  $('#aStart').addEventListener('click', start);
+
+  function sizeLive() {
+    if (video.videoWidth > 0) $('#aFrame').style.aspectRatio = video.videoWidth + ' / ' + video.videoHeight;
+  }
+
+  function loop() {
+    if (!st.running) return;
+    if (video.readyState >= 2 && video.videoWidth > 0 && video.currentTime !== st.lastTime) {
+      st.lastTime = video.currentTime;
+      var ts = Math.max(performance.now(), st.lastTs + 1);
+      st.lastTs = ts;
+      var res = null;
+      try { res = st.lm.detectForVideo(video, ts); }
+      catch (e) { fail('حصل خطأ أثناء كشف الوش (' + (e && e.message ? e.message : 'خطأ') + '). استخدم القياس اليدوي.', true); return; }
+      handle(res);
+    }
+    requestAnimationFrame(loop);
+  }
+
+  function handle(res) {
+    var lm = res && res.faceLandmarks && res.faceLandmarks[0];
+    if (!lm || lm.length < 474) {
+      st.samples = []; setBar(0); status('مش شايف وش. وجّه الكاميرا لوشك.'); $('#aDebug').textContent = '';
+      return;
+    }
+    var m = FM.landmarkMetrics(lm, video.videoWidth, video.videoHeight);
+    $('#aDebug').textContent = 'حجم الوش في الصورة: ' + Math.round(m.faceFrac * 100) + '%، ميل: ' + m.roll.toFixed(1) + '°، التفاف: ' + m.yaw.toFixed(2);
+    var tip = FM.guidance(m);
+    if (tip) { st.samples = []; setBar(0); status(tip); return; }
+    st.samples.push(m);
+    status('ثبّت مكانك...');
+    setBar(st.samples.length / NEED);
+    if (st.samples.length >= NEED) finish();
+  }
+
+  function finish() {
+    st.med = FM.medianMetrics(st.samples);
+    stop();
+    st.samples = [];
+    $('#aRes').hidden = false;
+    var r = FM.autoResult(st.med, params());
+    st.history.push(r.faceRaw);
+    if (st.history.length > 5) st.history.shift();
+    render();
+    $('#aRes').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function params() { return { pdMm: num(apd), irisMm: 11.7, cal: store.get('fm_cal', 1) }; }
+
+  function row(label, value, err) {
+    var li = document.createElement('li');
+    var a = document.createElement('span'); a.textContent = label;
+    var d = document.createElement('span'); d.className = 'dots';
+    var v = document.createElement('span'); v.className = 'val'; v.textContent = value;
+    if (err) { var e = document.createElement('span'); e.className = 'err'; e.textContent = ' ' + err; v.appendChild(e); }
+    li.appendChild(a); li.appendChild(d); li.appendChild(v);
+    return li;
+  }
+
+  function render() {
+    if (!st.med) return;
+    var p = params();
+    var r = FM.autoResult(st.med, p);
+    var shared = window.FMShared;
+    var sheet = $('#aSheet'); sheet.textContent = '';
+    sheet.appendChild(row(r.usePd ? 'المسافة بين البؤبؤين (من الروشتة)' : 'المسافة بين البؤبؤين (تقديري)', fmt(r.pd) + ' مم'));
+    sheet.appendChild(row('عرض الوش عند مستوى العينين', fmt(r.face) + ' مم', '± ' + fmt(r.face * r.errPct)));
+    sheet.appendChild(row('أعرض نقطة في الوش', fmt(r.widest) + ' مم'));
+    sheet.appendChild(row('بين ركني العينين الداخليين', fmt(r.canthus) + ' مم'));
+
+    var rec = shared ? FM.recommend(r.face, shared.allow(), shared.sizes()) : null;
+    var pick = $('#aPick'); pick.textContent = '';
+    if (!rec) {
+      pick.textContent = 'اكتب مقاسات إطاراتك في جدول المقاسات تحت عشان أقترح لك مقاس.';
+    } else if (!rec.pick) {
+      pick.textContent = 'محتاج عرض ' + fmt(rec.need) + ' مم، وده أكبر من أكبر مقاس في جدولك (' + rec.largest.name + ' = ' + rec.largest.mm + ' مم).';
+    } else {
+      var s1 = document.createElement('span'); s1.textContent = 'المقاس المقترح: ';
+      var s2 = document.createElement('strong'); s2.textContent = rec.pick.name + ' (' + rec.pick.mm + ' مم)';
+      var s3 = document.createElement('small'); s3.style.display = 'block'; s3.style.color = 'var(--muted)';
+      s3.textContent = 'العرض المطلوب = عرض الوش + الهامش = ' + fmt(rec.need) + ' مم.' + (rec.near ? ' الرقم قريب من حد بين مقاسين، فجرّب نموذج قبل الطباعة النهائية.' : '');
+      pick.appendChild(s1); pick.appendChild(s2); pick.appendChild(s3);
+    }
+
+    var notes = [];
+    if (!r.usePd) notes.push('من غير الـ PD، المقياس بيعتمد على قطر القزحية وده تقريبي. اكتب الـ PD من روشتتك فوق للدقة.');
+    notes.push('نقط الوش بيحدّدها موديل، فممكن تبعد عن حافة الصدغ الحقيقية شوية. قارن بالمسطرة.');
+    if (r.cal !== 1) notes.push('الأرقام دي معايَرة على مسطرتك (×' + r.cal.toFixed(3) + ').');
+    $('#aNotes').textContent = notes.join(' ');
+
+    var h = st.history;
+    var hist = $('#aHist');
+    if (h.length >= 2) {
+      var mx = Math.max.apply(null, h), mn = Math.min.apply(null, h);
+      hist.textContent = 'آخر ' + h.length + ' قياسات لعرض الوش: ' + h.map(fmt).join('، ') + ' (الفرق بين أكبر وأصغر: ' + fmt(mx - mn) + ' مم).';
+    } else { hist.textContent = 'كرّر القياس 3 مرات وشوف الأرقام بتتغير قد إيه.'; }
+
+    updateRuler(r);
+    var lines = ['قياسات الوش (تقريبي):', 'PD: ' + fmt(r.pd) + ' مم', 'عرض الوش عند مستوى العينين: ' + fmt(r.face) + ' مم', 'أعرض نقطة: ' + fmt(r.widest) + ' مم', 'بين ركني العينين: ' + fmt(r.canthus) + ' مم'];
+    if (rec && rec.pick) lines.push('المقاس المقترح: ' + rec.pick.name + ' (' + rec.pick.mm + ' مم)');
+    st.text = lines.join('\n');
+    $('#aWa').setAttribute('href', 'https://wa.me/?text=' + encodeURIComponent(st.text));
+  }
+
+  function updateRuler(r) {
+    var out = $('#aRulerOut'), v = num($('#aRuler'));
+    var hasCal = store.get('fm_cal', 1) !== 1;
+    $('#aUncal').hidden = !hasCal;
+    if (isNaN(v) || v <= 0) { out.textContent = ''; $('#aCal').hidden = true; return; }
+    var diff = r.faceRaw - v;
+    out.textContent = 'فرق الصفحة عن المسطرة (قبل المعايرة): ' + (diff >= 0 ? '+' : '') + fmt(diff) + ' مم (' + (diff >= 0 ? '+' : '') + (diff / v * 100).toFixed(1) + '%).';
+    $('#aCal').hidden = false;
+  }
+  $('#aRuler').addEventListener('input', function () { if (st.med) updateRuler(FM.autoResult(st.med, params())); });
+  $('#aCal').addEventListener('click', function () {
+    var v = num($('#aRuler')); if (!st.med || isNaN(v) || v <= 0) return;
+    var raw = FM.autoResult(st.med, { pdMm: num(apd), irisMm: 11.7, cal: 1 }).faceRaw;
+    store.set('fm_cal', v / raw);
+    render();
+  });
+  $('#aUncal').addEventListener('click', function () { store.set('fm_cal', 1); render(); });
+
+  $('#aAgain').addEventListener('click', function () { $('#aRes').hidden = true; $('#auto').scrollIntoView({ behavior: 'smooth', block: 'start' }); start(); });
+  $('#aCopy').addEventListener('click', function () {
+    var msg = $('#aCopyMsg');
+    function ok() { msg.style.color = 'var(--accent)'; msg.textContent = 'اتنسخت.'; }
+    function bad() { msg.style.color = 'var(--bad)'; msg.textContent = 'مقدرتش أنسخ. حدّد الأرقام ونسخها بإيدك.'; }
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(st.text).then(ok, bad); }
+    else {
+      try { var ta = document.createElement('textarea'); ta.value = st.text; document.body.appendChild(ta); ta.select(); var d = document.execCommand('copy'); document.body.removeChild(ta); if (d) ok(); else bad(); }
+      catch (e) { bad(); }
+    }
+  });
+
+  if (window.FMShared) window.FMShared.onChange(function () { if (st.med) render(); });
+})();
+</script>
+</body>
+</html>
