@@ -144,6 +144,15 @@ details.card summary { cursor: pointer; font-weight: 600; }
 .info { color: var(--muted); margin: 10px 0 0; font-size: .95rem; }
 .info:empty { display: none; }
 .sub { color: var(--muted); font-size: .9rem; margin: 6px 0 10px; }
+.shape-head { margin: 4px 0 8px; }
+.shape-head strong { font-size: 1.15rem; }
+.shapes { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 12px; }
+.shape-card { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px 6px; text-align: center; min-width: 104px; background: var(--surface); }
+.shape-card svg { display: block; width: 104px; height: 44px; color: var(--ink); margin: 0 auto 2px; }
+.shape-card.top { border-color: var(--accent); background: var(--soft); }
+.shape-card span { font-size: .95rem; }
+.others .shape-card { min-width: 84px; padding: 6px; opacity: .8; }
+.others .shape-card svg { width: 84px; height: 36px; }
 </style>
 </head>
 <body>
@@ -191,6 +200,7 @@ details.card summary { cursor: pointer; font-weight: 600; }
     <h2>النتيجة</h2>
     <ul class="sheet" id="aSheet"></ul>
     <div class="pick" id="aPick"></div>
+    <div id="aShape"></div>
     <p class="note" id="aNotes"></p>
     <div class="field">
       <label for="aRuler">قياس المسطرة لعرض وشك عند الصدغ (مم، اختياري)</label>
@@ -426,7 +436,7 @@ var FM = (function () {
   }
 
 
-  var LM = { IRIS_R: 468, IRIS_L: 473, RING_R: [469, 470, 471, 472], RING_L: [474, 475, 476, 477], CANTHUS_R: 133, CANTHUS_L: 362, TEMPLE_R: 127, TEMPLE_L: 356, CHEEK_R: 234, CHEEK_L: 454, NOSE: 1 };
+  var LM = { IRIS_R: 468, IRIS_L: 473, RING_R: [469, 470, 471, 472], RING_L: [474, 475, 476, 477], CANTHUS_R: 133, CANTHUS_L: 362, TEMPLE_R: 127, TEMPLE_L: 356, CHEEK_R: 234, CHEEK_L: 454, NOSE: 1, TOP: 10, CHIN: 152, JAW_R: 172, JAW_L: 397, FORE_R: 54, FORE_L: 284 };
 
   function landmarkMetrics(lm, w, h) {
     function P(i) { return { x: lm[i].x * w, y: lm[i].y * h }; }
@@ -440,6 +450,9 @@ var FM = (function () {
       w127: dist(P(LM.TEMPLE_R), P(LM.TEMPLE_L)),
       w234: w234,
       canthusPx: dist(P(LM.CANTHUS_R), P(LM.CANTHUS_L)),
+      lenPx: dist(P(LM.TOP), P(LM.CHIN)),
+      jawPx: dist(P(LM.JAW_R), P(LM.JAW_L)),
+      forePx: dist(P(LM.FORE_R), P(LM.FORE_L)),
       yaw: dL > 0 ? dR / dL : 1,
       roll: Math.atan2(il.y - ir.y, il.x - ir.x) * 180 / Math.PI,
       faceFrac: w234 / Math.min(w, h),
@@ -464,7 +477,7 @@ var FM = (function () {
   }
 
   function medianMetrics(samples) {
-    var keys = ['pdPx', 'irisPx', 'w127', 'w234', 'canthusPx'], out = {};
+    var keys = ['pdPx', 'irisPx', 'w127', 'w234', 'canthusPx', 'lenPx', 'jawPx', 'forePx'], out = {};
     keys.forEach(function (k) { out[k] = median(samples.map(function (s) { return s[k]; })); });
     return out;
   }
@@ -484,7 +497,34 @@ var FM = (function () {
     };
   }
 
-  return { LM: LM, landmarkMetrics: landmarkMetrics, guidance: guidance, median: median, medianMetrics: medianMetrics, autoResult: autoResult, CARD_MM: CARD_MM, ERR: ERR, dist: dist, plan: plan, required: required, validate: validate, mmPerPx: mmPerPx, measure: measure, recommend: recommend };
+  // Face-shape heuristic. These are common stylist conventions, not measured science,
+  // and the thresholds are first guesses that need tuning on real faces.
+  var FRAMES = {
+    rect: 'مستطيل', square: 'مربع', round: 'دائري', oval: 'بيضاوي',
+    wellington: 'ويلنجتون', panto: 'بانتو', cateye: 'كات آي', aviator: 'أفياتور'
+  };
+  var SHAPES = {
+    oblong: { label: 'طويل', frames: ['wellington', 'aviator', 'square'], why: 'وشك أطول من عرضه، فالإطارات اللي عدساتها عالية بتوازن الطول.' },
+    square: { label: 'مربع', frames: ['round', 'oval', 'panto'], why: 'فكّك عريض وزوايا وشك واضحة، فالإطارات الدايرية بتنعّمها.' },
+    heart: { label: 'قلب', frames: ['oval', 'panto', 'round'], why: 'جبهتك أعرض من فكّك، فالإطارات الخفيفة من فوق أو الأعرض من تحت بتوازن ده.' },
+    diamond: { label: 'ماسي', frames: ['cateye', 'oval', 'wellington'], why: 'عظام خدك أعرض من الجبهة والفك، فالإطارات اللي بتعرّض من فوق بتوازنها.' },
+    round: { label: 'دائري', frames: ['rect', 'square', 'wellington'], why: 'ملامح وشك دايرية، فالإطارات اللي فيها زوايا بتديله تحديد.' },
+    oval: { label: 'بيضاوي', frames: ['wellington', 'square', 'aviator'], why: 'نسب وشك متوازنة، وأغلب الأشكال بتناسبك.' }
+  };
+  function faceShape(med) {
+    if (!(med.w234 > 0) || !(med.lenPx > 0)) return null;
+    var lw = med.lenPx / med.w234, jw = med.jawPx / med.w234, fw = med.forePx / med.w234, key;
+    if (lw >= 1.38) key = 'oblong';
+    else if (jw >= 0.88 && lw < 1.25) key = 'square';
+    else if (fw - jw >= 0.10) key = 'heart';
+    else if (fw < 0.80 && jw < 0.80) key = 'diamond';
+    else if (lw < 1.18) key = 'round';
+    else key = 'oval';
+    var sh = SHAPES[key];
+    return { key: key, label: sh.label, why: sh.why, frames: sh.frames, others: Object.keys(FRAMES).filter(function (f) { return sh.frames.indexOf(f) < 0; }), ratios: { lw: lw, jw: jw, fw: fw } };
+  }
+
+  return { FRAMES: FRAMES, SHAPES: SHAPES, faceShape: faceShape, LM: LM, landmarkMetrics: landmarkMetrics, guidance: guidance, median: median, medianMetrics: medianMetrics, autoResult: autoResult, CARD_MM: CARD_MM, ERR: ERR, dist: dist, plan: plan, required: required, validate: validate, mmPerPx: mmPerPx, measure: measure, recommend: recommend };
 })();
 </script>
 
@@ -1033,6 +1073,52 @@ var FM = (function () {
     return li;
   }
 
+
+  var LENS = {
+    round: '<circle cx="22" cy="22" r="17"/>',
+    oval: '<ellipse cx="22" cy="22" rx="21" ry="14"/>',
+    rect: '<rect x="2" y="10" width="40" height="24" rx="3"/>',
+    square: '<rect x="4" y="4" width="36" height="34" rx="4"/>',
+    wellington: '<path d="M2 8H42L39 36Q38 38 36 38H8Q6 38 5 36Z"/>',
+    panto: '<path d="M4 8H40Q42 8 42 12Q42 38 22 38Q2 38 2 12Q2 8 4 8Z"/>',
+    cateye: '<path d="M2 14Q10 4 42 6Q44 7 42 14Q38 36 20 36Q4 36 2 20Z"/>',
+    aviator: '<path d="M2 8Q22 2 42 8Q44 30 26 38Q14 40 6 30Q0 20 2 8Z"/>'
+  };
+  function frameSvg(key) {
+    var lens = LENS[key] || LENS.oval;
+    return '<svg viewBox="0 0 104 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">' +
+      '<g transform="translate(4 0)">' + lens + '</g>' +
+      '<g transform="translate(100 0) scale(-1 1)">' + lens + '</g>' +
+      '<path d="M48 16Q52 11 56 16"/></svg>';
+  }
+  function shapeCard(key, top) {
+    var d = document.createElement('div');
+    d.className = 'shape-card' + (top ? ' top' : '');
+    d.innerHTML = frameSvg(key);
+    var t = document.createElement('span'); t.textContent = FM.FRAMES[key];
+    d.appendChild(t);
+    return d;
+  }
+  function renderShape() {
+    var box = $('#aShape'); box.textContent = '';
+    var sh = FM.faceShape(st.med);
+    if (!sh) return null;
+    var head = document.createElement('p'); head.className = 'shape-head';
+    var a = document.createElement('span'); a.textContent = 'شكل وشك تقريباً: ';
+    var b = document.createElement('strong'); b.textContent = sh.label;
+    head.appendChild(a); head.appendChild(b);
+    var why = document.createElement('p'); why.className = 'sub'; why.textContent = sh.why;
+    var top = document.createElement('div'); top.className = 'shapes';
+    sh.frames.forEach(function (k) { top.appendChild(shapeCard(k, true)); });
+    var lbl = document.createElement('p'); lbl.className = 'sub'; lbl.textContent = 'باقي الأشكال (تقدر تختار أي واحد يعجبك):';
+    var rest = document.createElement('div'); rest.className = 'shapes others';
+    sh.others.forEach(function (k) { rest.appendChild(shapeCard(k, false)); });
+    var ratio = document.createElement('p'); ratio.className = 'sub';
+    ratio.textContent = 'النسب: الطول/العرض ' + sh.ratios.lw.toFixed(2) + '، الفك/العرض ' + sh.ratios.jw.toFixed(2) + '، الجبهة/العرض ' + sh.ratios.fw.toFixed(2) + '. الاقتراحات دي قواعد شائعة عند مستشاري النضارات، مش قياس، والذوق في الآخر ليك.';
+    [head, why, top, lbl, rest, ratio].forEach(function (el) { box.appendChild(el); });
+    return sh;
+  }
+
   function render() {
     if (!st.med) return;
     var p = params();
@@ -1071,9 +1157,11 @@ var FM = (function () {
       hist.textContent = 'آخر ' + h.length + ' قياسات لعرض الوش: ' + h.map(fmt).join('، ') + ' (الفرق بين أكبر وأصغر: ' + fmt(mx - mn) + ' مم).';
     } else { hist.textContent = 'كرّر القياس 3 مرات وشوف الأرقام بتتغير قد إيه.'; }
 
+    var shp = renderShape();
     updateRuler(r);
     var lines = ['قياسات الوش (تقريبي):', 'PD: ' + fmt(r.pd) + ' مم', 'عرض الوش عند مستوى العينين: ' + fmt(r.face) + ' مم', 'أعرض نقطة: ' + fmt(r.widest) + ' مم', 'بين ركني العينين: ' + fmt(r.canthus) + ' مم'];
     if (rec && rec.pick) lines.push('المقاس المقترح: ' + rec.pick.name + ' (' + rec.pick.mm + ' مم)');
+    if (shp) lines.push('شكل الوش: ' + shp.label + '، الأشكال المقترحة: ' + shp.frames.map(function (k) { return FM.FRAMES[k]; }).join('، '));
     st.text = lines.join('\n');
     $('#aWa').setAttribute('href', 'https://wa.me/?text=' + encodeURIComponent(st.text));
   }
