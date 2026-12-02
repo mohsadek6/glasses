@@ -176,6 +176,8 @@ details.explain dd { margin: 2px 0 0; color: var(--muted); }
 .ex.ok { border-color: var(--accent); }
 .ex.ok b { color: var(--accent); }
 .ex.no b { color: var(--bad); }
+html:not(.admin) .admin-only { display: none !important; }
+.admin-bar { border: 2px dashed var(--accent); }
 </style>
 </head>
 <body>
@@ -185,6 +187,16 @@ details.explain dd { margin: 2px 0 0; color: var(--muted); }
     <p class="lead">اضغط ابدأ وبص للكاميرا، والصفحة بتقيس وشك لوحدها وتقولك المقاسات بالمليمتر. الصورة بتفضل على موبايلك ومبتتبعتش لأي سيرفر.</p>
     <div class="ruler" aria-hidden="true"></div>
   </header>
+
+  <section class="card admin-only admin-bar" id="adminBox">
+    <h2>وضع الأدمن</h2>
+    <p class="sub">إنت شايف الإعدادات وأرقام الاختبار. أي تعديل هنا بيتحفظ على جهازك بس، والعملاء بيشوفوا الإعدادات الرسمية اللي جوه الملف.</p>
+    <div class="row">
+      <button class="btn" id="admCopy" type="button">نسخ إعداداتي الحالية</button>
+      <button class="btn" id="admReset" type="button">رجّع الإعدادات الرسمية</button>
+    </div>
+    <p class="msg" id="admMsg" role="status"></p>
+  </section>
 
   <section class="card" id="who">
     <h2>بياناتك</h2>
@@ -262,7 +274,7 @@ details.explain dd { margin: 2px 0 0; color: var(--muted); }
       </div>
       <p class="status" id="aStatus" role="status"></p>
       <div class="bar" aria-hidden="true"><span id="aBar"></span></div>
-      <p class="sub" id="aDebug"></p>
+      <p class="sub admin-only" id="aDebug"></p>
       <div class="row">
         <button class="btn primary big" id="aConfirm" type="button">تأكيد وابدأ القياس</button>
         <button class="btn" id="aCancel" type="button">إلغاء</button>
@@ -277,6 +289,7 @@ details.explain dd { margin: 2px 0 0; color: var(--muted); }
     <div class="pick" id="aPick"></div>
     <div id="aShape"></div>
     <p class="note" id="aNotes"></p>
+    <div class="admin-only">
     <div class="field">
       <label for="aRuler">قياس المسطرة لعرض وشك عند الصدغ (مم، اختياري)</label>
       <input id="aRuler" type="number" inputmode="decimal" min="80" max="200" step="0.5">
@@ -287,6 +300,7 @@ details.explain dd { margin: 2px 0 0; color: var(--muted); }
       <button class="btn" id="aUncal" type="button" hidden>إلغاء المعايرة</button>
     </div>
     <p class="sub" id="aHist"></p>
+    </div>
     <div class="row" style="margin-top:8px">
       <button class="btn primary" id="aAgain" type="button">قياس تاني</button>
       <button class="btn" id="aCopy" type="button">نسخ النتيجة</button>
@@ -298,11 +312,12 @@ details.explain dd { margin: 2px 0 0; color: var(--muted); }
 
   <section class="card" id="tmp">
     <h2>طول الدراع</h2>
-    <p class="lead">طول الدراع مش بيتقاس من صورة الوش من قدام. محتاج صورة من الجنب، ومعاها كارت بنك للمقياس.</p>
+    <p class="lead">طول الدراع مش بيتقاس من صورة الوش من قدام. محتاج صورة من الجنب، ومعاها كارت للمقياس: بطاقة، رخصة، أو أي كارنيه بنفس مقاس كارت البنك.</p>
     <ul class="tips">
       <li>خلّي حد يصوّرك من الجنب، أو استخدم مؤقت الكاميرا.</li>
       <li>شيل النضارة وشيل الشعر عن ودنك.</li>
       <li>امسك الكارت مسطح على صدغك، وحرفه الطويل أفقي، من غير ما يغطي ودنك.</li>
+      <li>لو مش عايز بياناتك تبان في الصورة، اقلب الكارت على ضهره.</li>
       <li>الموبايل في مستوى ودنك وعمودي على وشك.</li>
     </ul>
     <p class="howto-title">إزاي تصوّر صح</p>
@@ -332,7 +347,7 @@ details.explain dd { margin: 2px 0 0; color: var(--muted); }
       <div id="tRes" hidden>
         <ul class="sheet" id="tSheet"></ul>
         <div class="pick" id="tPick"></div>
-        <div class="field">
+        <div class="field admin-only">
           <label for="tAllow">الجزء المنحني خلف الودن (مم، تقدير مني)</label>
           <input id="tAllow" type="number" inputmode="decimal" min="10" max="60" step="1" value="35">
         </div>
@@ -383,7 +398,7 @@ details.explain dd { margin: 2px 0 0; color: var(--muted); }
     <h2>2. المقياس</h2>
     <p class="lead">الصورة لوحدها مبتقولش كام مليمتر. اختار حاجة معروفة الحجم:</p>
     <label class="choice"><input type="radio" name="method" value="pd" checked><b>الـ PD من الروشتة</b><small>الأدق. اكتبه في الخانة تحت.</small></label>
-    <label class="choice"><input type="radio" name="method" value="card"><b>كارت بنك</b><small>مسكه مسطح على جبهتك. عرضه 85.6 مم.</small></label>
+    <label class="choice"><input type="radio" name="method" value="card"><b>كارت (بطاقة، رخصة، أو كارنيه)</b><small>أي كارت بنفس مقاس كارت البنك (عرضه 85.6 مم). امسكه مسطح على جبهتك، وتقدر تقلبه على ضهره لو مش عايز بياناتك تبان.</small></label>
     <label class="choice"><input type="radio" name="method" value="iris"><b>قزحية العين</b><small>تقريبي. من غير أي حاجة تمسكها.</small></label>
     <div class="field">
       <label for="pd">الـ PD من الروشتة (مم)</label>
@@ -415,11 +430,13 @@ details.explain dd { margin: 2px 0 0; color: var(--muted); }
     <ul class="sheet" id="sheet"></ul>
     <div class="pick" id="pick"></div>
     <p class="note" id="notes"></p>
+    <div class="admin-only">
     <div class="field">
       <label for="ruler">قياس المسطرة لعرض وشك عند الصدغ (مم، اختياري)</label>
       <input id="ruler" type="number" inputmode="decimal" min="80" max="200" step="0.5">
     </div>
     <p class="foot" id="rulerOut"></p>
+    </div>
     <div class="row">
       <button class="btn" id="copy" type="button">نسخ النتيجة</button>
       <a class="btn" id="wa" href="#" target="_blank" rel="noopener">إرسال على واتساب</a>
@@ -428,9 +445,9 @@ details.explain dd { margin: 2px 0 0; color: var(--muted); }
   </section>
   </div>
 
-  <details class="card" id="sizesBox">
+  <details class="card admin-only" id="sizesBox">
     <summary>جدول المقاسات</summary>
-    <p class="lead" style="margin-top:10px">دي أرقام تجريبية من عندي مش مقاسات حقيقية. غيّرها لمقاسات إطاراتك (عرض الإطار الأمامي بالمليمتر).</p>
+    <p class="lead" style="margin-top:10px">الأرقام الرسمية في CONFIG أول الملف (لسه تجريبية من عندي). أي تعديل هنا للتجربة على جهازك بس.</p>
     <div class="sizes" id="sizes"></div>
     <div class="field">
       <label for="allow">هامش زيادة على عرض الوش (مم)</label>
@@ -438,11 +455,25 @@ details.explain dd { margin: 2px 0 0; color: var(--muted); }
     </div>
   </details>
 
-  <p class="foot" id="ver">النسخة 10: صور توضيحية لكل تصوير، وشيلنا الإطار اللي من غير إطار.</p>
+  <p class="foot" id="ver">النسخة 12: الإعدادات بقت مخفية في وضع الأدمن.</p>
   <p class="foot">ده قياس تقريبي من صورة ومش بديل لقياس أخصائي بصريات. الهامش المعروض تقدير مني مش قياس مثبت، فقارن بالمسطرة قبل ما تعتمد على أي رقم.</p>
 </main>
 
 <script>
+/* ===== Official settings: what every customer gets. Change them here and re-upload the file. ===== */
+var CONFIG = {
+  // Frame front widths in mm. PLACEHOLDERS until the real frame sizes exist.
+  sizes: [
+    { name: 'S', mm: 128 }, { name: 'M', mm: 134 }, { name: 'L', mm: 140 },
+    { name: 'XL', mm: 146 }, { name: 'XXL', mm: 152 }, { name: 'XXXL', mm: 158 }
+  ],
+  sizeAllowanceMm: 4,     // added to the measured face width before picking a size
+  templeCurveMm: 35,      // curved part of the temple behind the ear (estimate)
+  widthCorrection: 1      // global correction for face width, once tested against rulers
+};
+var ADMIN = (function () { try { return /[?&]admin=1(?:&|$)/.test(location.search); } catch (e) { return false; } })();
+if (ADMIN) { try { document.documentElement.classList.add('admin'); } catch (e) { /* no DOM class list */ } }
+
 var FM = (function () {
   'use strict';
   var CARD_MM = 85.6;
@@ -637,10 +668,7 @@ var FM = (function () {
   var video = $('#video');
   var st = { src: null, method: 'pd', plan: [], pts: {}, idx: 0, req: 0, stream: null, last: null };
 
-  var DEFAULT_SIZES = [
-    { name: 'S', mm: 128 }, { name: 'M', mm: 134 }, { name: 'L', mm: 140 },
-    { name: 'XL', mm: 146 }, { name: 'XXL', mm: 152 }, { name: 'XXXL', mm: 158 }
-  ];
+  function cloneSizes() { return CONFIG.sizes.map(function (x) { return { name: x.name, mm: x.mm }; }); }
 
   var store = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -651,8 +679,8 @@ var FM = (function () {
   function fmt(v) { return v.toFixed(1); }
 
   /* ---------- size table ---------- */
-  var sizes = store.get('fm_sizes', DEFAULT_SIZES);
-  if (!Array.isArray(sizes) || sizes.length !== 6) sizes = DEFAULT_SIZES.slice();
+  var sizes = ADMIN ? store.get('fm_sizes', null) : null;
+  if (!Array.isArray(sizes) || sizes.length !== CONFIG.sizes.length) sizes = cloneSizes();
   var sizesEl = $('#sizes');
   function buildSizes() {
     sizesEl.textContent = '';
@@ -663,17 +691,16 @@ var FM = (function () {
       n.type = 'text'; n.className = 'name'; n.value = s.name; n.setAttribute('aria-label', 'اسم المقاس ' + (i + 1));
       var w = document.createElement('input');
       w.type = 'number'; w.value = s.mm; w.min = '100'; w.max = '200'; w.step = '1'; w.setAttribute('aria-label', 'عرض المقاس ' + (i + 1) + ' بالمليمتر');
-      n.addEventListener('input', function () { sizes[i].name = n.value.trim(); store.set('fm_sizes', sizes); refresh(); });
-      w.addEventListener('input', function () { var v = parseFloat(w.value); sizes[i].mm = isNaN(v) ? 0 : v; store.set('fm_sizes', sizes); refresh(); });
+      n.addEventListener('input', function () { sizes[i].name = n.value.trim(); if (ADMIN) store.set('fm_sizes', sizes); refresh(); });
+      w.addEventListener('input', function () { var v = parseFloat(w.value); sizes[i].mm = isNaN(v) ? 0 : v; if (ADMIN) store.set('fm_sizes', sizes); refresh(); });
       cell.appendChild(n); cell.appendChild(w);
       sizesEl.appendChild(cell);
     });
   }
   buildSizes();
   var allowEl = $('#allow');
-  var savedAllow = store.get('fm_allow', 4);
-  allowEl.value = savedAllow;
-  allowEl.addEventListener('input', function () { var v = num(allowEl); if (!isNaN(v)) store.set('fm_allow', v); refresh(); });
+  allowEl.value = ADMIN ? store.get('fm_allow', CONFIG.sizeAllowanceMm) : CONFIG.sizeAllowanceMm;
+  allowEl.addEventListener('input', function () { var v = num(allowEl); if (!isNaN(v) && ADMIN) store.set('fm_allow', v); refresh(); });
 
   /* ---------- scale inputs ---------- */
   var pdEl = $('#pd'), irisEl = $('#iris');
@@ -972,6 +999,24 @@ var FM = (function () {
     }
   });
 
+  if (ADMIN) {
+    $('#admCopy').addEventListener('click', function () {
+      var text = JSON.stringify({
+        sizes: sizes, sizeAllowanceMm: num(allowEl),
+        templeCurveMm: store.get('fm_tallow', CONFIG.templeCurveMm),
+        rulerCalibration: store.get('fm_cal', 1)
+      }, null, 1);
+      var msg = $('#admMsg');
+      function ok() { msg.style.color = 'var(--accent)'; msg.textContent = 'اتنسخت. ابعتهالي وأنا أحطها في الملف.'; }
+      function bad() { msg.style.color = 'var(--bad)'; msg.textContent = text; }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, bad); else bad();
+    });
+    $('#admReset').addEventListener('click', function () {
+      ['fm_sizes', 'fm_allow', 'fm_tallow', 'fm_cal'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } });
+      try { location.reload(); } catch (e) { /* ignore */ }
+    });
+  }
+
   var subs = [];
   window.FMShared = {
     sizes: function () { return sizes; },
@@ -1184,7 +1229,8 @@ var FM = (function () {
     $('#aRes').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  function params() { return { pdMm: num(apd), irisMm: 11.7, cal: store.get('fm_cal', 1) }; }
+  function adminCal() { return ADMIN ? store.get('fm_cal', 1) : 1; }
+  function params() { return { pdMm: num(apd), irisMm: 11.7, cal: adminCal() * CONFIG.widthCorrection }; }
 
   function row(label, value, err) {
     var li = document.createElement('li');
@@ -1253,14 +1299,16 @@ var FM = (function () {
     var lbl = document.createElement('p'); lbl.className = 'sub'; lbl.textContent = 'باقي الأشكال (تقدر تختار أي واحد يعجبك):';
     var rest = document.createElement('div'); rest.className = 'shapes others';
     sh.others.forEach(function (k) { rest.appendChild(shapeCard(k, false)); });
-    var ratio = document.createElement('p'); ratio.className = 'sub';
+    var ratio = document.createElement('p'); ratio.className = 'sub admin-only';
     var extra = [];
     if (who.lens === 'progressive') extra.push('عدسات البروجريسف محتاجة إطار عدسته عالية، فاتشال الشكل الرفيع. اسأل معمل العدسات عن أقل ارتفاع للعدسة اللي هتستخدمها.');
     if (who.age === '46+' && (who.lens === '' || who.lens === 'unknown')) extra.push('بعد سن الأربعين ناس كتير بتحتاج قراءة أو بروجريسف، فاسأل دكتورك عن نوع العدسة المناسب.');
     if (who.age === 'u18') extra.push('لو النضارة لطفل أو مراهق، الأفضل يتأكد من المقاس عند أخصائي، والإطار يكون متين.');
     var ex = document.createElement('p'); ex.className = 'sub'; ex.textContent = extra.join(' ');
-    ratio.textContent = 'النسب: الطول/العرض ' + sh.ratios.lw.toFixed(2) + '، الفك/العرض ' + sh.ratios.jw.toFixed(2) + '، الجبهة/العرض ' + sh.ratios.fw.toFixed(2) + '. الاقتراحات دي من ' + (who.g === 'f' ? 'جدولين شائعين عند محلات النضارات للستات' : 'جدول شائع عند محلات النضارات للرجالة') + '، مش قياس، والذوق في الآخر ليك.';
-    [head, why, top, lbl, rest, ratio].concat(extra.length ? [ex] : []).forEach(function (el) { box.appendChild(el); });
+    ratio.textContent = 'النسب: الطول/العرض ' + sh.ratios.lw.toFixed(2) + '، الفك/العرض ' + sh.ratios.jw.toFixed(2) + '، الجبهة/العرض ' + sh.ratios.fw.toFixed(2) + '.';
+    var disc = document.createElement('p'); disc.className = 'sub';
+    disc.textContent = 'الاقتراحات دي من ' + (who.g === 'f' ? 'جدولين شائعين عند محلات النضارات للستات' : 'جدول شائع عند محلات النضارات للرجالة') + '، مش قياس، والذوق في الآخر ليك.';
+    [head, why, top, lbl, rest, disc, ratio].concat(extra.length ? [ex] : []).forEach(function (el) { box.appendChild(el); });
     return sh;
   }
 
@@ -1291,8 +1339,9 @@ var FM = (function () {
 
     var notes = [];
     if (!r.usePd) notes.push('من غير الـ PD، المقياس بيعتمد على قطر القزحية وده تقريبي. اكتب الـ PD من روشتتك فوق للدقة.');
-    notes.push('نقط الوش بيحدّدها موديل، فممكن تبعد عن حافة الصدغ الحقيقية شوية. قارن بالمسطرة.');
-    if (r.cal !== 1) notes.push('الأرقام دي معايَرة على مسطرتك (×' + r.cal.toFixed(3) + ').');
+    if (ADMIN) notes.push('نقط الوش بيحدّدها موديل، فممكن تبعد عن حافة الصدغ الحقيقية شوية. قارن بالمسطرة.');
+    else notes.push('المقاسات تقريبية، وهنتأكد منها في البروفة.');
+    if (ADMIN && adminCal() !== 1) notes.push('الأرقام دي معايَرة على مسطرتك (×' + adminCal().toFixed(3) + ').');
     $('#aNotes').textContent = notes.join(' ');
 
     var h = st.history;
@@ -1316,17 +1365,17 @@ var FM = (function () {
 
   function updateRuler(r) {
     var out = $('#aRulerOut'), v = num($('#aRuler'));
-    var hasCal = store.get('fm_cal', 1) !== 1;
+    var hasCal = adminCal() !== 1;
     $('#aUncal').hidden = !hasCal;
     if (isNaN(v) || v <= 0) { out.textContent = ''; $('#aCal').hidden = true; return; }
-    var diff = r.faceRaw - v;
+    var diff = r.faceRaw * CONFIG.widthCorrection - v;
     out.textContent = 'فرق الصفحة عن المسطرة (قبل المعايرة): ' + (diff >= 0 ? '+' : '') + fmt(diff) + ' مم (' + (diff >= 0 ? '+' : '') + (diff / v * 100).toFixed(1) + '%).';
     $('#aCal').hidden = false;
   }
   $('#aRuler').addEventListener('input', function () { if (st.med) updateRuler(FM.autoResult(st.med, params())); });
   $('#aCal').addEventListener('click', function () {
     var v = num($('#aRuler')); if (!st.med || isNaN(v) || v <= 0) return;
-    var raw = FM.autoResult(st.med, { pdMm: num(apd), irisMm: 11.7, cal: 1 }).faceRaw;
+    var raw = FM.autoResult(st.med, { pdMm: num(apd), irisMm: 11.7, cal: 1 }).faceRaw * CONFIG.widthCorrection;
     store.set('fm_cal', v / raw);
     render();
   });
@@ -1384,8 +1433,8 @@ var FMT = (function () {
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage may be unavailable */ } }
   };
   var allowEl = $('#tAllow');
-  allowEl.value = store.get('fm_tallow', 35);
-  allowEl.addEventListener('input', function () { var v = parseFloat(allowEl.value); if (!isNaN(v)) store.set('fm_tallow', v); refresh(); });
+  allowEl.value = ADMIN ? store.get('fm_tallow', CONFIG.templeCurveMm) : CONFIG.templeCurveMm;
+  allowEl.addEventListener('input', function () { var v = parseFloat(allowEl.value); if (!isNaN(v) && ADMIN) store.set('fm_tallow', v); refresh(); });
   function allow() { var v = parseFloat(allowEl.value); return isNaN(v) ? 0 : v; }
   function fmt(v) { return v.toFixed(1); }
 
@@ -1473,13 +1522,14 @@ var FMT = (function () {
     $('#tMsg').textContent = '';
     var sheet = $('#tSheet'); sheet.textContent = '';
     sheet.appendChild(row('من مفصلة النضارة لأعلى الودن', fmt(m.straight) + ' مم'));
-    sheet.appendChild(row('الجزء المنحني خلف الودن (تقدير)', fmt(allow()) + ' مم'));
-    sheet.appendChild(row('طول الدراع المطلوب', fmt(m.need) + ' مم'));
+    var r2 = sheet.appendChild(row('الجزء المنحني خلف الودن (تقدير)', fmt(allow()) + ' مم')); r2.className = 'admin-only';
+    var r3 = sheet.appendChild(row('طول الدراع المطلوب', fmt(m.need) + ' مم')); r3.className = 'admin-only';
     var pick = $('#tPick'); pick.textContent = '';
     var s1 = document.createElement('span'); s1.textContent = 'أقرب مقاس قياسي لفوق: ';
     var s2 = document.createElement('strong'); s2.textContent = m.size + ' مم';
     pick.appendChild(s1); pick.appendChild(s2);
-    var notes = ['الرقم تقريبي (غالباً ±5 مم). الجزء المنحني اللي بتعدّله فوق تقدير مني ومش قياس، وهتتأكد منه بنموذج مطبوع.'];
+    var notes = ['الرقم تقريبي (غالباً ±5 مم)، وهنتأكد منه في البروفة.'];
+    if (ADMIN) notes.push('الجزء المنحني (' + fmt(allow()) + ' مم) تقدير مني ومش قياس، وبتعدّله من الخانة تحت.');
     if (m.odd) notes.push('طول المسافة من المفصلة للودن (' + fmt(m.straight) + ' مم) غريب. تأكد إن الكارت مسطح على صدغك وإن النقط في أماكنها.');
     $('#tNote').textContent = notes.join(' ');
     $('#tRes').hidden = false;
