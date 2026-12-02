@@ -159,7 +159,7 @@ details.card summary { cursor: pointer; font-weight: 600; }
     <ul class="tips">
       <li>شيل النضارة، وخلّي الإضاءة قدام وشك.</li>
       <li>امسك الموبايل بدراعك ممدود في مستوى عينيك.</li>
-      <li>بص للكاميرا مباشرة وثبّت وشك.</li>
+      <li>بص للكاميرا مباشرة، وظبّط وضعك، وبعدين اضغط تأكيد.</li>
     </ul>
     <div class="field">
       <label for="apd">الـ PD من الروشتة بالمم (اختياري، بس بيحسّن الدقة جداً)</label>
@@ -179,7 +179,10 @@ details.card summary { cursor: pointer; font-weight: 600; }
       <p class="status" id="aStatus" role="status"></p>
       <div class="bar" aria-hidden="true"><span id="aBar"></span></div>
       <p class="sub" id="aDebug"></p>
-      <button class="btn" id="aCancel" type="button">إلغاء</button>
+      <div class="row">
+        <button class="btn primary big" id="aConfirm" type="button">تأكيد وابدأ القياس</button>
+        <button class="btn" id="aCancel" type="button">إلغاء</button>
+      </div>
     </div>
     <p class="sub" style="margin-top:14px">التلقائي ما اشتغلش معاك؟ <button class="btn" id="aManual" type="button" style="margin-inline-start:6px">قياس يدوي</button></p>
   </section>
@@ -809,7 +812,8 @@ var FM = (function () {
   var NEED = 20;
   var importer = window.__fmImport || function (u) { return import(u); };
   var video = $('#aVideo');
-  var st = { lm: null, lmPromise: null, stream: null, running: false, samples: [], med: null, history: [], lastTime: -1, lastTs: 0, text: '' };
+  var st = { lm: null, lmPromise: null, stream: null, running: false, armed: false, startAt: 0, samples: [], med: null, history: [], lastTime: -1, lastTs: 0, text: '' };
+  var COUNTDOWN_MS = typeof window.__fmCountdownMs === 'number' ? window.__fmCountdownMs : 3000;
 
   var store = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -868,6 +872,7 @@ var FM = (function () {
 
   function stop() {
     st.running = false;
+    st.armed = false;
     if (st.stream) { st.stream.getTracks().forEach(function (t) { t.stop(); }); st.stream = null; }
     video.srcObject = null;
     $('#aLive').hidden = true;
@@ -899,8 +904,9 @@ var FM = (function () {
       var p = video.play(); if (p && p.catch) p.catch(function () { /* autoplay may be blocked */ });
       video.addEventListener('loadedmetadata', sizeLive);
       sizeLive();
-      st.samples = []; st.lastTime = -1; st.running = true;
-      setBar(0); status('بدأنا. بص للكاميرا.');
+      st.samples = []; st.lastTime = -1; st.running = true; st.armed = false;
+      var cb = $('#aConfirm'); cb.disabled = false; cb.textContent = 'تأكيد وابدأ القياس';
+      setBar(0); status('ظبّط وضعك. مفيش قياس هيحصل لحد ما تضغط تأكيد.');
       requestAnimationFrame(loop);
     }).catch(function (e) {
       var name = e && e.message ? e.message : '';
@@ -932,18 +938,36 @@ var FM = (function () {
   function handle(res) {
     var lm = res && res.faceLandmarks && res.faceLandmarks[0];
     if (!lm || lm.length < 474) {
-      st.samples = []; setBar(0); status('مش شايف وش. وجّه الكاميرا لوشك.'); $('#aDebug').textContent = '';
+      st.samples = []; setBar(0); $('#aDebug').textContent = '';
+      status(st.armed ? 'مش شايف وش. وجّه الكاميرا لوشك.' : 'مش شايف وش. وجّه الكاميرا لوشك وظبّط وضعك.');
       return;
     }
     var m = FM.landmarkMetrics(lm, video.videoWidth, video.videoHeight);
     $('#aDebug').textContent = 'حجم الوش في الصورة: ' + Math.round(m.faceFrac * 100) + '%، ميل: ' + m.roll.toFixed(1) + '°، التفاف: ' + m.yaw.toFixed(2);
     var tip = FM.guidance(m);
+    if (!st.armed) {
+      status(tip ? tip : 'وضعك تمام. اضغط تأكيد لما تبقى جاهز.');
+      return;
+    }
+    var left = st.startAt - performance.now();
+    if (left > 0) { st.samples = []; setBar(0); status('هيبدأ القياس بعد ' + Math.ceil(left / 1000) + '... ثبّت وشك.'); return; }
     if (tip) { st.samples = []; setBar(0); status(tip); return; }
     st.samples.push(m);
     status('ثبّت مكانك...');
     setBar(st.samples.length / NEED);
     if (st.samples.length >= NEED) finish();
   }
+
+  $('#aConfirm').addEventListener('click', function () {
+    if (!st.running) return;
+    st.armed = true;
+    st.samples = [];
+    st.startAt = performance.now() + COUNTDOWN_MS;
+    var btn = $('#aConfirm');
+    btn.disabled = true;
+    btn.textContent = 'جاري القياس...';
+    status('هيبدأ القياس بعد ' + Math.ceil(COUNTDOWN_MS / 1000) + '... ثبّت وشك.');
+  });
 
   function finish() {
     st.med = FM.medianMetrics(st.samples);
