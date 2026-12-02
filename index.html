@@ -210,6 +210,46 @@ details.card summary { cursor: pointer; font-weight: 600; }
     <p class="msg" id="aCopyMsg" role="status"></p>
   </section>
 
+
+  <section class="card" id="tmp">
+    <h2>طول الدراع</h2>
+    <p class="lead">طول الدراع مش بيتقاس من صورة الوش من قدام. محتاج صورة من الجنب، ومعاها كارت بنك للمقياس.</p>
+    <ul class="tips">
+      <li>خلّي حد يصوّرك من الجنب، أو استخدم مؤقت الكاميرا.</li>
+      <li>شيل النضارة وشيل الشعر عن ودنك.</li>
+      <li>امسك الكارت مسطح على صدغك، وحرفه الطويل أفقي، من غير ما يغطي ودنك.</li>
+      <li>الموبايل في مستوى ودنك وعمودي على وشك.</li>
+    </ul>
+    <div class="row">
+      <label class="btn primary" for="tFileCam">تصوير بالكاميرا الخلفية</label>
+      <label class="btn" for="tFileUp">رفع صورة</label>
+    </div>
+    <input id="tFileCam" type="file" accept="image/*" capture="environment" hidden>
+    <input id="tFileUp" type="file" accept="image/*" hidden>
+    <div id="tWork" hidden style="margin-top:12px">
+      <div class="prompt" id="tPrompt" role="status"></div>
+      <div class="stage"><canvas id="tCv" aria-label="صورة الجنب لتحديد النقط"></canvas></div>
+      <div class="tools">
+        <button class="btn" id="tUndo" type="button">تراجع</button>
+        <button class="btn" id="tClear" type="button">مسح النقط</button>
+        <span class="spacer"></span>
+        <button class="btn" data-tzoom="1" type="button" aria-pressed="true">1×</button>
+        <button class="btn" data-tzoom="2" type="button" aria-pressed="false">2×</button>
+        <button class="btn" data-tzoom="3" type="button" aria-pressed="false">3×</button>
+      </div>
+      <p class="msg" id="tMsg" role="status"></p>
+      <div id="tRes" hidden>
+        <ul class="sheet" id="tSheet"></ul>
+        <div class="pick" id="tPick"></div>
+        <div class="field">
+          <label for="tAllow">الجزء المنحني خلف الودن (مم، تقدير مني)</label>
+          <input id="tAllow" type="number" inputmode="decimal" min="10" max="60" step="1" value="35">
+        </div>
+        <p class="note" id="tNote"></p>
+      </div>
+    </div>
+  </section>
+
   <div id="manualWrap" hidden>
     <h2 style="margin:6px 0 10px">قياس يدوي</h2>
 
@@ -1069,6 +1109,147 @@ var FM = (function () {
   });
 
   if (window.FMShared) window.FMShared.onChange(function () { if (st.med) render(); });
+})();
+</script>
+
+<script>
+var FMT = (function () {
+  'use strict';
+  var CARD_MM = 85.6;
+  function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+  function plan() {
+    return [
+      { id: 'tA', label: 'طرف الكارت الأول', hint: 'ركن من الجانب الطويل للكارت' },
+      { id: 'tB', label: 'طرف الكارت التاني', hint: 'الركن التاني من نفس الجانب الطويل' },
+      { id: 'hinge', label: 'مكان مفصلة النضارة', hint: 'قدام الصدغ، في مستوى ركن العين الخارجي' },
+      { id: 'ear', label: 'أعلى نقطة بيلمس فيها الودن راسك', hint: 'المكان اللي الدراع هيقعد عليه فوق الودن' }
+    ];
+  }
+  function roundUp5(v) { return Math.ceil(v / 5) * 5; }
+  function measure(pts, allowMm) {
+    if (!pts.tA || !pts.tB || !pts.hinge || !pts.ear) return { error: 'فيه نقط ناقصة.' };
+    var cardPx = dist(pts.tA, pts.tB), straightPx = dist(pts.hinge, pts.ear);
+    if (cardPx < 20 || straightPx < 20) return { error: 'فيه نقطتين قريبين جداً من بعض. اضغط تراجع وحدّدهم تاني.' };
+    var k = CARD_MM / cardPx;
+    var straight = straightPx * k;
+    var need = straight + allowMm;
+    return { k: k, straight: straight, need: need, size: roundUp5(need), odd: straight < 70 || straight > 140 };
+  }
+  return { plan: plan, measure: measure, roundUp5: roundUp5 };
+})();
+
+(function () {
+  'use strict';
+  var $ = function (s) { return document.querySelector(s); };
+  var cv = $('#tCv'), ctx = cv.getContext('2d');
+  var st = { src: null, plan: FMT.plan(), pts: {}, idx: 0 };
+  var store = {
+    get: function (k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage may be unavailable */ } }
+  };
+  var allowEl = $('#tAllow');
+  allowEl.value = store.get('fm_tallow', 35);
+  allowEl.addEventListener('input', function () { var v = parseFloat(allowEl.value); if (!isNaN(v)) store.set('fm_tallow', v); refresh(); });
+  function allow() { var v = parseFloat(allowEl.value); return isNaN(v) ? 0 : v; }
+  function fmt(v) { return v.toFixed(1); }
+
+  function setSource(el, w, h) {
+    var s = Math.min(1, 1600 / Math.max(w, h));
+    cv.width = Math.round(w * s); cv.height = Math.round(h * s);
+    st.src = el;
+    $('#tWork').hidden = false;
+    reset();
+    $('#tWork').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function fromFile(f) {
+    if (!f) return;
+    var im = new Image();
+    im.onload = function () { setSource(im, im.naturalWidth, im.naturalHeight); };
+    im.onerror = function () { $('#tMsg').textContent = 'مقدرتش أفتح الصورة دي. جرّب صورة تانية.'; };
+    im.src = URL.createObjectURL(f);
+  }
+  $('#tFileCam').addEventListener('change', function (e) { fromFile(e.target.files[0]); e.target.value = ''; });
+  $('#tFileUp').addEventListener('change', function (e) { fromFile(e.target.files[0]); e.target.value = ''; });
+
+  function reset() { st.pts = {}; st.idx = 0; $('#tMsg').textContent = ''; $('#tRes').hidden = true; prompt(); draw(); }
+  function prompt() {
+    var el = $('#tPrompt'); el.textContent = '';
+    if (st.idx < st.plan.length) {
+      var it = st.plan[st.idx];
+      var a = document.createElement('span'); a.textContent = 'اضغط على: ' + it.label;
+      var b = document.createElement('small'); b.textContent = it.hint + ' (' + (st.idx + 1) + ' من ' + st.plan.length + ')';
+      el.appendChild(a); el.appendChild(b);
+    } else { el.textContent = 'خلصت كل النقط. النتيجة تحت.'; }
+  }
+
+  cv.addEventListener('click', function (ev) {
+    if (!st.src || st.idx >= st.plan.length) return;
+    var r = cv.getBoundingClientRect();
+    st.pts[st.plan[st.idx].id] = { x: (ev.clientX - r.left) * cv.width / r.width, y: (ev.clientY - r.top) * cv.height / r.height };
+    st.idx++;
+    prompt(); draw(); refresh();
+  });
+  $('#tUndo').addEventListener('click', function () {
+    if (st.idx === 0) return;
+    st.idx--; delete st.pts[st.plan[st.idx].id];
+    prompt(); draw(); refresh();
+  });
+  $('#tClear').addEventListener('click', reset);
+  Array.prototype.forEach.call(document.querySelectorAll('[data-tzoom]'), function (b) {
+    b.addEventListener('click', function () {
+      cv.style.width = (parseInt(b.getAttribute('data-tzoom'), 10) * 100) + '%';
+      Array.prototype.forEach.call(document.querySelectorAll('[data-tzoom]'), function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+    });
+  });
+
+  function stroke(x1, y1, x2, y2, c, lw) { ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+  function seg(a, b, lw) { [['rgba(0,0,0,.75)', lw * 2.6], ['#FFD60A', lw]].forEach(function (c) { stroke(a.x, a.y, b.x, b.y, c[0], c[1]); }); }
+  function mark(p, r, lw) {
+    [['rgba(0,0,0,.75)', lw * 2.6], ['#FFD60A', lw]].forEach(function (c) {
+      ctx.strokeStyle = c[0]; ctx.lineWidth = c[1];
+      ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.stroke();
+      stroke(p.x - r * 0.45, p.y, p.x + r * 0.45, p.y, c[0], c[1]);
+      stroke(p.x, p.y - r * 0.45, p.x, p.y + r * 0.45, c[0], c[1]);
+    });
+  }
+  function draw() {
+    if (!st.src) return;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.drawImage(st.src, 0, 0, cv.width, cv.height);
+    var r = Math.max(6, cv.width / 150), lw = Math.max(1.5, cv.width / 520);
+    if (st.pts.tA && st.pts.tB) seg(st.pts.tA, st.pts.tB, lw);
+    if (st.pts.hinge && st.pts.ear) seg(st.pts.hinge, st.pts.ear, lw);
+    Object.keys(st.pts).forEach(function (k) { mark(st.pts[k], r, lw); });
+  }
+
+  function row(label, value) {
+    var li = document.createElement('li');
+    var a = document.createElement('span'); a.textContent = label;
+    var d = document.createElement('span'); d.className = 'dots';
+    var v = document.createElement('span'); v.className = 'val'; v.textContent = value;
+    li.appendChild(a); li.appendChild(d); li.appendChild(v);
+    return li;
+  }
+  function refresh() {
+    if (st.idx < st.plan.length) { $('#tRes').hidden = true; $('#tMsg').textContent = ''; return; }
+    var m = FMT.measure(st.pts, allow());
+    if (m.error) { $('#tRes').hidden = true; $('#tMsg').textContent = m.error; return; }
+    $('#tMsg').textContent = '';
+    var sheet = $('#tSheet'); sheet.textContent = '';
+    sheet.appendChild(row('من مفصلة النضارة لأعلى الودن', fmt(m.straight) + ' مم'));
+    sheet.appendChild(row('الجزء المنحني خلف الودن (تقدير)', fmt(allow()) + ' مم'));
+    sheet.appendChild(row('طول الدراع المطلوب', fmt(m.need) + ' مم'));
+    var pick = $('#tPick'); pick.textContent = '';
+    var s1 = document.createElement('span'); s1.textContent = 'أقرب مقاس قياسي لفوق: ';
+    var s2 = document.createElement('strong'); s2.textContent = m.size + ' مم';
+    pick.appendChild(s1); pick.appendChild(s2);
+    var notes = ['الرقم تقريبي (غالباً ±5 مم). الجزء المنحني اللي بتعدّله فوق تقدير مني ومش قياس، وهتتأكد منه بنموذج مطبوع.'];
+    if (m.odd) notes.push('طول المسافة من المفصلة للودن (' + fmt(m.straight) + ' مم) غريب. تأكد إن الكارت مسطح على صدغك وإن النقط في أماكنها.');
+    $('#tNote').textContent = notes.join(' ');
+    $('#tRes').hidden = false;
+  }
+
+  reset();
 })();
 </script>
 </body>
